@@ -1,0 +1,377 @@
+"""Shared test fixtures for ApplyPilot Phase 1 & Phase 2 backend tests."""
+
+from collections.abc import Generator
+from datetime import UTC, datetime
+import os
+import threading
+from typing import Any
+from uuid import UUID, uuid4
+
+from fastapi.testclient import TestClient
+import pytest
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.sql.elements import BinaryExpression, BooleanClauseList
+
+os.environ.setdefault(
+    "DATABASE_URL",
+    "postgresql+psycopg://test_user:test_pass@ep-test-pooler.us-east-2.aws.neon.tech/neondb?sslmode=require",
+)
+os.environ.setdefault(
+    "DATABASE_URL_DIRECT",
+    "postgresql+psycopg://test_user:test_pass@ep-test.us-east-2.aws.neon.tech/neondb?sslmode=require",
+)
+os.environ.setdefault(
+    "JWT_SECRET_KEY",
+    "test-only-jwt-secret-key-at-least-64-characters-long-0123456789abcdef",
+)
+os.environ.setdefault("ENVIRONMENT", "test")
+
+from app.core.config import get_settings
+from app.core.database import get_db
+from app.main import create_app
+from app.models.certification import Certification
+from app.models.education import Education
+from app.models.experience import Experience
+from app.models.extracted_resume_data import ExtractedResumeData
+from app.models.preference import ApplicationPreference
+from app.models.profile import UserProfile
+from app.models.project import Project
+from app.models.resume import Resume
+from app.models.resume_version import ResumeVersion
+from app.models.skill import UserSkill
+from app.models.user import User
+from app.services.storage import sanitize_filename, get_resume_storage
+
+
+class FakeResumeStorage:
+    """In-memory Cloudflare R2 substitute for isolated API & concurrency tests."""
+
+    def __init__(self) -> None:
+        self.objects: dict[str, tuple[bytes, str]] = {}
+        self._lock = threading.Lock()
+
+    def build_object_key(
+        self,
+        *,
+        user_id: UUID,
+        resume_id: UUID,
+        version_number: int,
+        file_name: str,
+    ) -> str:
+        safe = sanitize_filename(file_name)
+        return f"users/{user_id}/resumes/{resume_id}/v{version_number}/{safe}"
+
+    def upload_object(self, *, key: str, data: bytes, content_type: str) -> None:
+        with self._lock:
+            self.objects[key] = (data, content_type)
+
+    def delete_object(self, *, key: str) -> None:
+        with self._lock:
+            self.objects.pop(key, None)
+
+    def generate_presigned_download_url(
+        self,
+        *,
+        key: str,
+        file_name: str,
+        expires_in: int = 300,
+    ) -> str:
+        return f"https://fake-r2.example.com/{key}?expires={expires_in}&file={sanitize_filename(file_name)}"
+
+
+class InMemorySession:
+    """Thread-safe in-memory ORM emulator supporting Phase 1 & Phase 2 routes."""
+
+    def __init__(
+        self,
+        store: dict[type[Any], list[Any]],
+        data_lock: threading.Lock,
+        row_semaphore: threading.Semaphore,
+    ) -> None:
+        self.store = store
+        self._data_lock = data_lock
+        self._row_semaphore = row_semaphore
+        self._pending: list[Any] = []
+        self._to_delete: list[Any] = []
+        self._holds_user_lock = False
+
+    def add(self, instance: Any) -> None:
+        if instance not in self._pending:
+            self._pending.append(instance)
+
+    def delete(self, instance: Any) -> None:
+        if instance not in self._to_delete:
+            self._to_delete.append(instance)
+
+    def _ensure_defaults(self, obj: Any) -> None:
+        now = datetime.now(UTC)
+        if getattr(obj, "id", None) is None:
+            obj.id = uuid4()
+        if getattr(obj, "created_at", None) is None:
+            obj.created_at = now
+        obj.updated_at = now
+
+        if isinstance(obj, User):
+            obj.is_active = True if obj.is_active is None else obj.is_active
+            obj.is_verified = False if obj.is_verified is None else obj.is_verified
+            obj.full_name = "" if obj.full_name is None else obj.full_name
+        elif isinstance(obj, UserProfile):
+            obj.skills = [] if obj.skills is None else obj.skills
+            obj.achievements = [] if obj.achievements is None else obj.achievements
+            obj.requires_sponsorship = bool(obj.requires_sponsorship)
+            obj.is_verified = bool(obj.is_verified)
+        elif isinstance(obj, ApplicationPreference):
+            obj.target_roles = [] if obj.target_roles is None else obj.target_roles
+            obj.preferred_locations = [] if obj.preferred_locations is None else obj.preferred_locations
+            obj.remote_preference = obj.remote_preference or "hybrid"
+            obj.employment_types = ["full_time"] if obj.employment_types is None else obj.employment_types
+            obj.salary_currency = obj.salary_currency or "USD"
+            obj.experience_levels = [] if obj.experience_levels is None else obj.experience_levels
+            obj.excluded_companies = [] if obj.excluded_companies is None else obj.excluded_companies
+            obj.auto_apply_enabled = bool(obj.auto_apply_enabled)
+            obj.daily_application_limit = 10 if obj.daily_application_limit is None else obj.daily_application_limit
+            obj.match_threshold = 75 if obj.match_threshold is None else obj.match_threshold
+        elif isinstance(obj, Resume):
+            obj.is_active = True if obj.is_active is None else obj.is_active
+            obj.is_primary = bool(obj.is_primary)
+            obj.current_version = 1 if obj.current_version is None else obj.current_version
+            obj.parse_status = obj.parse_status or "pending"
+            if getattr(obj, "versions", None) is None:
+                obj.versions = []
+        elif isinstance(obj, ExtractedResumeData):
+            obj.extracted_json = {} if obj.extracted_json is None else obj.extracted_json
+            obj.review_status = obj.review_status or "pending_review"
+            obj.extraction_status = obj.extraction_status or "pending"
+        elif isinstance(obj, UserSkill):
+            obj.source = obj.source or "manual"
+            obj.is_verified = bool(obj.is_verified)
+        elif isinstance(obj, (Education, Project, Experience, Certification)):
+            obj.source = obj.source or "manual"
+            obj.is_verified = bool(obj.is_verified)
+            if isinstance(obj, Project):
+                obj.tech_stack = [] if obj.tech_stack is None else obj.tech_stack
+                obj.highlights = [] if obj.highlights is None else obj.highlights
+            if isinstance(obj, Experience):
+                obj.achievements = [] if obj.achievements is None else obj.achievements
+                obj.is_internship = bool(obj.is_internship)
+                obj.is_current = bool(obj.is_current)
+
+    def _sync_resume_relations(self, resume: Resume) -> None:
+        versions = [
+            v for v in self.store[ResumeVersion] if v.resume_id == resume.id
+        ]
+        versions.sort(key=lambda v: v.version_number, reverse=True)
+        resume.versions = versions
+        resume.extracted_data = next(
+            (e for e in self.store[ExtractedResumeData] if e.resume_id == resume.id),
+            None,
+        )
+
+    def commit(self) -> None:
+        with self._data_lock:
+            # Process deletions first
+            for obj in list(self._to_delete):
+                model_cls = type(obj)
+                if obj in self.store.get(model_cls, []):
+                    self.store[model_cls].remove(obj)
+                if isinstance(obj, Resume):
+                    self.store[ResumeVersion] = [
+                        v for v in self.store[ResumeVersion] if v.resume_id != obj.id
+                    ]
+                    self.store[ExtractedResumeData] = [
+                        e for e in self.store[ExtractedResumeData] if e.resume_id != obj.id
+                    ]
+            self._to_delete.clear()
+
+            for obj in list(self._pending):
+                self._ensure_defaults(obj)
+                if isinstance(obj, User):
+                    for existing in self.store[User]:
+                        if existing is not obj and existing.email == obj.email:
+                            raise IntegrityError("duplicate email", {}, Exception("unique"))
+                    if obj not in self.store[User]:
+                        self.store[User].append(obj)
+                    if obj.profile is not None:
+                        obj.profile.user_id = obj.id
+                        self._ensure_defaults(obj.profile)
+                        if obj.profile not in self.store[UserProfile]:
+                            self.store[UserProfile].append(obj.profile)
+                    if obj.preferences is not None:
+                        obj.preferences.user_id = obj.id
+                        self._ensure_defaults(obj.preferences)
+                        if obj.preferences not in self.store[ApplicationPreference]:
+                            self.store[ApplicationPreference].append(obj.preferences)
+                elif isinstance(obj, Resume):
+                    if obj.is_active:
+                        for existing in self.store[Resume]:
+                            if (
+                                existing is not obj
+                                and existing.is_active
+                                and existing.user_id == obj.user_id
+                                and existing.slot_number == obj.slot_number
+                            ):
+                                raise IntegrityError("duplicate active slot", {}, Exception("unique"))
+                    if obj not in self.store[Resume]:
+                        self.store[Resume].append(obj)
+                elif isinstance(obj, UserSkill):
+                    for existing in self.store[UserSkill]:
+                        if (
+                            existing is not obj
+                            and existing.user_id == obj.user_id
+                            and existing.normalized_name == obj.normalized_name
+                        ):
+                            raise IntegrityError("duplicate normalized skill", {}, Exception("unique"))
+                    if obj not in self.store[UserSkill]:
+                        self.store[UserSkill].append(obj)
+                else:
+                    model_cls = type(obj)
+                    if obj not in self.store[model_cls]:
+                        self.store[model_cls].append(obj)
+
+            for r in self.store[Resume]:
+                self._sync_resume_relations(r)
+
+            self._pending.clear()
+
+        if self._holds_user_lock:
+            self._holds_user_lock = False
+            self._row_semaphore.release()
+
+    def rollback(self) -> None:
+        self._pending.clear()
+        self._to_delete.clear()
+        if self._holds_user_lock:
+            self._holds_user_lock = False
+            self._row_semaphore.release()
+
+    def refresh(self, instance: Any) -> None:
+        with self._data_lock:
+            self._ensure_defaults(instance)
+            if isinstance(instance, Resume):
+                self._sync_resume_relations(instance)
+
+    def close(self) -> None:
+        self._pending.clear()
+        self._to_delete.clear()
+        if self._holds_user_lock:
+            self._holds_user_lock = False
+            self._row_semaphore.release()
+
+    def _matches_criterion(self, row: Any, criterion: Any) -> bool:
+        if isinstance(criterion, BooleanClauseList):
+            return all(self._matches_criterion(row, sub) for sub in criterion.clauses)
+        if not isinstance(criterion, BinaryExpression):
+            return True
+        col_name = criterion.left.key
+        row_val = getattr(row, col_name, None)
+        op_name = getattr(criterion.operator, "__name__", "")
+        right = criterion.right
+        expected = getattr(right, "value", None)
+
+        if op_name == "is_":
+            if expected is None and hasattr(right, "__class__"):
+                cls_name = right.__class__.__name__.lower()
+                if "true" in cls_name:
+                    expected = True
+                elif "false" in cls_name:
+                    expected = False
+            return row_val is expected
+        if op_name == "ne":
+            return row_val != expected
+        return row_val == expected
+
+    def _query_rows(self, statement: Any) -> list[Any]:
+        desc = statement.column_descriptions[0]
+        entity = desc["entity"]
+        expr = desc.get("expr")
+        is_count = entity is None or getattr(expr, "name", None) == "count"
+
+        if is_count:
+            if entity is None:
+                inner_col = list(expr.base_columns)[0]
+                target_table = inner_col.table.name
+                model_map = {m.__tablename__: m for m in self.store}
+                model_cls = model_map[target_table]
+            else:
+                model_cls = entity
+            rows = list(self.store.get(model_cls, []))
+            criteria = getattr(statement, "_where_criteria", ())
+            matched = [r for r in rows if all(self._matches_criterion(r, c) for c in criteria)]
+            return [len(matched)]
+
+        rows = list(self.store.get(entity, []))
+        criteria = getattr(statement, "_where_criteria", ())
+        matched = [r for r in rows if all(self._matches_criterion(r, c) for c in criteria)]
+        if entity is Resume:
+            for r in matched:
+                self._sync_resume_relations(r)
+        return matched
+
+    def scalars(self, statement: Any) -> list[Any]:
+        with self._data_lock:
+            return self._query_rows(statement)
+
+    def scalar(self, statement: Any) -> Any:
+        # Emulate PostgreSQL SELECT ... FOR UPDATE user row lock for concurrency tests
+        if getattr(statement, "_for_update_arg", None) is not None and not self._holds_user_lock:
+            self._row_semaphore.acquire()
+            self._holds_user_lock = True
+        with self._data_lock:
+            rows = self._query_rows(statement)
+            return rows[0] if rows else None
+
+
+@pytest.fixture()
+def db_store() -> dict[type[Any], list[Any]]:
+    return {
+        User: [],
+        UserProfile: [],
+        ApplicationPreference: [],
+        Resume: [],
+        ResumeVersion: [],
+        ExtractedResumeData: [],
+        UserSkill: [],
+        Education: [],
+        Project: [],
+        Experience: [],
+        Certification: [],
+    }
+
+
+@pytest.fixture()
+def db_data_lock() -> threading.Lock:
+    return threading.Lock()
+
+
+@pytest.fixture()
+def db_row_semaphore() -> threading.Semaphore:
+    return threading.Semaphore(1)
+
+
+@pytest.fixture()
+def fake_storage() -> FakeResumeStorage:
+    return FakeResumeStorage()
+
+
+@pytest.fixture()
+def client(
+    db_store: dict[type[Any], list[Any]],
+    db_data_lock: threading.Lock,
+    db_row_semaphore: threading.Semaphore,
+    fake_storage: FakeResumeStorage,
+) -> Generator[TestClient, None, None]:
+    get_settings.cache_clear()
+    app = create_app()
+
+    def override_get_db() -> Generator[InMemorySession, None, None]:
+        session = InMemorySession(db_store, db_data_lock, db_row_semaphore)
+        try:
+            yield session
+        finally:
+            session.close()
+
+    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_resume_storage] = lambda: fake_storage
+    with TestClient(app) as test_client:
+        yield test_client
+    app.dependency_overrides.clear()

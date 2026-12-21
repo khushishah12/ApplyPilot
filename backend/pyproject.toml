@@ -1,0 +1,10 @@
+[project]
+name = "applypilot-backend"
+version = "0.1.0"
+description = "ApplyPilot FastAPI backend with Neon PostgreSQL, SQLAlchemy 2.x, and Alembic"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"

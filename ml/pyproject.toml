@@ -1,0 +1,10 @@
+[project]
+name = "applypilot-ml"
+version = "0.1.0"
+description = "ApplyPilot ML matching, ranking, and NLP module (Phase 1 scaffold)"
+requires-python = ">=3.11"
+dependencies = []
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
