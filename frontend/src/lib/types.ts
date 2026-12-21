@@ -379,3 +379,60 @@ export interface ManualScanResponse {
   personalized_matches: number;
   scan_runs: JobScanRunItem[];
 }
+
+export interface StructuredJobSkill {
+  id: string;
+  raw_mention: string;
+  normalized_name: string;
+  skill_type: string;
+  category: string;
+  requirement_type: "required" | "preferred" | "optional";
+  confidence: string | number;
+}
+
+export interface StructuredJobRequirement {
+  id: string;
+  degree_requirements: string[];
+  degree_status: string;
+  graduation_year_min: number | null;
+  graduation_year_max: number | null;
+  graduation_year_status: string;
+  min_cgpa: string | number | null;
+  cgpa_status: string;
+  min_experience_years: number | null;
+  max_experience_years: number | null;
+  experience_status: string;
+  location_restrictions: string[];
+  location_status: string;
+  work_mode: string;
+  internship_duration_months: number | null;
+  internship_duration_status: string;
+  hard_requirements: string[];
+  preferred_summary: string[];
+  confidence: string | number;
+}
+
+export interface StructuredJobData {
+  id: string;
+  discovered_job_id: string;
+  model_version: string;
+  taxonomy_version: string;
+  extraction_status: string;
+  normalized_title: string;
+  company_name: string;
+  location_extracted: string;
+  work_mode_extracted: string;
+  overall_confidence: string | number;
+  cleaned_description: string;
+  original_description: string;
+  processed_at: string;
+  requirements: StructuredJobRequirement | null;
+  skills: StructuredJobSkill[];
+  responsibilities: Array<{ id: string; order_index: number; description: string }>;
+  qualifications: Array<{
+    id: string;
+    qualification_type: string;
+    order_index: number;
+    description: string;
+  }>;
+}

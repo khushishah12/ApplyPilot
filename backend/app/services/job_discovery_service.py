@@ -19,6 +19,7 @@ from app.models.preference import ApplicationPreference
 from app.models.profile import UserProfile
 from app.models.skill import UserSkill
 from app.models.user_job_match import UserJobMatch
+from app.services.job_nlp_service import process_discovered_job
 from applypilot_automation.discovery.connectors import get_connector_for_platform
 from applypilot_automation.discovery.deduplicator import (
     build_canonical_key,
@@ -319,6 +320,7 @@ def scan_single_source(
         db.add(rec)
 
     scan_run.jobs_fetched = len(fetch_result.listings)
+    jobs_to_nlp_process: list[DiscoveredJob] = []
 
     for raw in fetch_result.listings:
         fields = extract_job_fields(raw)
@@ -341,6 +343,7 @@ def scan_single_source(
                     _apply_job_fields(job, fields)
                     _record_status_transition(db, job, "UPDATED", f"Updated by {source.name}", now)
                     scan_run.jobs_updated += 1
+                    jobs_to_nlp_process.append(job)
                 elif job.status == "DISCOVERED":
                     _record_status_transition(db, job, "ACTIVE", "Confirmed active in subsequent scan", now)
                 elif job.status in {"CLOSED", "REMOVED"}:
@@ -452,6 +455,7 @@ def scan_single_source(
                 changed_at=now,
             )
         )
+        jobs_to_nlp_process.append(new_job)
 
     db.flush()
 
@@ -487,6 +491,8 @@ def scan_single_source(
     db.refresh(scan_run)
 
     expire_past_deadline_jobs(db, now=now)
+    for nlp_job in jobs_to_nlp_process:
+        process_discovered_job(db, nlp_job)
     return scan_run
 
 

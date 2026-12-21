@@ -37,6 +37,7 @@ import type {
   JobListResponse,
   JobScanRunItem,
   JobSourceItem,
+  StructuredJobData,
 } from "@/lib/types";
 
 function formatDate(iso: string | null): string {
@@ -77,6 +78,8 @@ export default function JobDiscoveryPage() {
   const [sources, setSources] = useState<JobSourceItem[]>([]);
   const [scans, setScans] = useState<JobScanRunItem[]>([]);
   const [selectedJob, setSelectedJob] = useState<DiscoveredJob | null>(null);
+  const [structuredJob, setStructuredJob] = useState<StructuredJobData | null>(null);
+  const [loadingStructured, setLoadingStructured] = useState(false);
 
   // Filters & sorting
   const [search, setSearch] = useState("");
@@ -158,6 +161,29 @@ export default function JobDiscoveryPage() {
       void loadJobs();
     }
   }, [feedMode, loadJobs, loadSourcesAndScans]);
+
+  useEffect(() => {
+    if (!selectedJob) {
+      setStructuredJob(null);
+      return;
+    }
+    let active = true;
+    setLoadingStructured(true);
+    api
+      .getStructuredJob(selectedJob.id)
+      .then((res) => {
+        if (active) setStructuredJob(res);
+      })
+      .catch(() => {
+        if (active) setStructuredJob(null);
+      })
+      .finally(() => {
+        if (active) setLoadingStructured(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedJob]);
 
   async function handleRunAutonomousScan() {
     setScanning(true);
@@ -555,9 +581,69 @@ export default function JobDiscoveryPage() {
                           )}
                         </div>
 
-                        <div className="max-h-72 overflow-y-auto whitespace-pre-line rounded-lg bg-slate-50 p-3 text-slate-700 leading-relaxed">
-                          {selectedJob.description}
+                        <div className="max-h-52 overflow-y-auto whitespace-pre-line rounded-lg bg-slate-50 p-3 text-slate-700 leading-relaxed">
+                          {structuredJob?.cleaned_description || selectedJob.description}
                         </div>
+
+                        {loadingStructured ? (
+                          <p className="text-muted-foreground">Extracting structured NLP fields...</p>
+                        ) : structuredJob ? (
+                          <div className="space-y-2.5 rounded-lg border bg-white p-3">
+                            <div className="flex items-center justify-between">
+                              <span className="font-semibold text-slate-800">
+                                Structured NLP Intelligence
+                              </span>
+                              <Badge variant="outline">
+                                Conf {Math.round(Number(structuredJob.overall_confidence) * 100)}%
+                              </Badge>
+                            </div>
+                            {structuredJob.requirements && (
+                              <div className="grid grid-cols-2 gap-1.5 text-[11px] text-slate-600">
+                                <span>
+                                  Degree:{" "}
+                                  {structuredJob.requirements.degree_status === "SPECIFIED"
+                                    ? structuredJob.requirements.degree_requirements.join(", ")
+                                    : "UNKNOWN"}
+                                </span>
+                                <span>
+                                  Grad Year:{" "}
+                                  {structuredJob.requirements.graduation_year_status === "SPECIFIED"
+                                    ? structuredJob.requirements.graduation_year_min
+                                    : "UNKNOWN"}
+                                </span>
+                                <span>
+                                  Min CGPA:{" "}
+                                  {structuredJob.requirements.cgpa_status === "SPECIFIED"
+                                    ? structuredJob.requirements.min_cgpa
+                                    : "UNKNOWN"}
+                                </span>
+                                <span>
+                                  Experience:{" "}
+                                  {structuredJob.requirements.experience_status === "SPECIFIED"
+                                    ? `${structuredJob.requirements.min_experience_years}+ yrs`
+                                    : "UNKNOWN"}
+                                </span>
+                              </div>
+                            )}
+                            {structuredJob.skills.length > 0 && (
+                              <div className="flex flex-wrap gap-1">
+                                {structuredJob.skills.slice(0, 8).map((sk) => (
+                                  <Badge
+                                    key={sk.id}
+                                    variant={
+                                      sk.requirement_type === "required"
+                                        ? "default"
+                                        : "secondary"
+                                    }
+                                    className="text-[10px]"
+                                  >
+                                    {sk.normalized_name} ({sk.requirement_type})
+                                  </Badge>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ) : null}
 
                         <div className="flex flex-wrap gap-2">
                           <Button size="sm" className="flex-1" asChild>

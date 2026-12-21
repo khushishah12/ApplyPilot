@@ -6,6 +6,7 @@ from app.api.v1.endpoints import (
     auth,
     health,
     jobs,
+    nlp_jobs,
     preferences,
     profile,
     profile_entities,
@@ -19,4 +20,6 @@ api_router.include_router(profile.router)
 api_router.include_router(profile_entities.router)
 api_router.include_router(preferences.router)
 api_router.include_router(resumes.router)
+# Register static /jobs/nlp/* routes before dynamic /jobs/{job_id}
+api_router.include_router(nlp_jobs.router)
 api_router.include_router(jobs.router)

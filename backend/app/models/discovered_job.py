@@ -12,6 +12,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
 
 if TYPE_CHECKING:
+    from app.models.job_extraction_result import JobExtractionResult
     from app.models.job_source_record import JobSourceRecord
     from app.models.job_status_history import JobStatusHistory
     from app.models.user_job_match import UserJobMatch
@@ -130,4 +131,10 @@ class DiscoveredJob(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         back_populates="discovered_job",
         cascade="all, delete-orphan",
         passive_deletes=True,
+    )
+    extraction_results: Mapped[list["JobExtractionResult"]] = relationship(
+        back_populates="discovered_job",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="JobExtractionResult.processed_at.desc()",
     )

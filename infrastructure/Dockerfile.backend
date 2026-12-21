@@ -3,7 +3,7 @@ FROM python:3.13-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    PYTHONPATH=/app:/automation/src
+    PYTHONPATH=/app:/automation/src:/ml/src
 
 WORKDIR /app
 
@@ -11,6 +11,7 @@ COPY backend/requirements.txt ./requirements.txt
 RUN pip install --upgrade pip && pip install -r requirements.txt
 
 COPY automation/ /automation/
+COPY ml/ /ml/
 COPY backend/ ./
 
 EXPOSE 8000

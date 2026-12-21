@@ -34,7 +34,12 @@ from app.models.discovered_job import DiscoveredJob
 from app.models.education import Education
 from app.models.experience import Experience
 from app.models.extracted_resume_data import ExtractedResumeData
+from app.models.job_extraction_result import JobExtractionResult
+from app.models.job_qualification import JobQualification
+from app.models.job_requirement import JobRequirement
+from app.models.job_responsibility import JobResponsibility
 from app.models.job_scan_run import JobScanRun
+from app.models.job_skill import JobSkill
 from app.models.job_source import JobSource
 from app.models.job_source_record import JobSourceRecord
 from app.models.job_status_history import JobStatusHistory
@@ -44,6 +49,7 @@ from app.models.project import Project
 from app.models.resume import Resume
 from app.models.resume_version import ResumeVersion
 from app.models.skill import UserSkill
+from app.models.skill_taxonomy import SkillTaxonomyEntry
 from app.models.user import User
 from app.models.user_job_match import UserJobMatch
 from app.services.storage import sanitize_filename, get_resume_storage
@@ -200,6 +206,25 @@ class InMemorySession:
             obj.matched_criteria = {} if obj.matched_criteria is None else obj.matched_criteria
             obj.is_saved = bool(obj.is_saved)
             obj.is_dismissed = bool(obj.is_dismissed)
+        elif isinstance(obj, SkillTaxonomyEntry):
+            obj.aliases = [] if obj.aliases is None else obj.aliases
+            obj.is_active = True if obj.is_active is None else obj.is_active
+        elif isinstance(obj, JobExtractionResult):
+            obj.is_latest = True if obj.is_latest is None else obj.is_latest
+            obj.processed_at = obj.processed_at or now
+            obj.structured_payload = {} if obj.structured_payload is None else obj.structured_payload
+            if getattr(obj, "skills", None) is None:
+                obj.skills = []
+            if getattr(obj, "responsibilities", None) is None:
+                obj.responsibilities = []
+            if getattr(obj, "qualifications", None) is None:
+                obj.qualifications = []
+        elif isinstance(obj, JobRequirement):
+            obj.degree_requirements = [] if obj.degree_requirements is None else obj.degree_requirements
+            obj.location_restrictions = [] if obj.location_restrictions is None else obj.location_restrictions
+            obj.hard_requirements = [] if obj.hard_requirements is None else obj.hard_requirements
+            obj.preferred_summary = [] if obj.preferred_summary is None else obj.preferred_summary
+            obj.processed_at = obj.processed_at or now
 
     def _sync_resume_relations(self, resume: Resume) -> None:
         versions = [
@@ -221,6 +246,24 @@ class InMemorySession:
         ]
         history.sort(key=lambda h: h.changed_at, reverse=True)
         job.status_history = history
+        extractions = [
+            e for e in self.store[JobExtractionResult] if e.discovered_job_id == job.id
+        ]
+        extractions.sort(key=lambda e: e.processed_at, reverse=True)
+        job.extraction_results = extractions
+
+    def _sync_extraction_relations(self, ext: JobExtractionResult) -> None:
+        ext.requirements = next(
+            (r for r in self.store[JobRequirement] if r.extraction_result_id == ext.id),
+            None,
+        )
+        ext.skills = [s for s in self.store[JobSkill] if s.extraction_result_id == ext.id]
+        resps = [r for r in self.store[JobResponsibility] if r.extraction_result_id == ext.id]
+        resps.sort(key=lambda r: r.order_index)
+        ext.responsibilities = resps
+        quals = [q for q in self.store[JobQualification] if q.extraction_result_id == ext.id]
+        quals.sort(key=lambda q: q.order_index)
+        ext.qualifications = quals
 
     def flush(self) -> None:
         with self._data_lock:
@@ -232,6 +275,10 @@ class InMemorySession:
                     self.store[JobSourceRecord].append(obj)
                 elif isinstance(obj, JobStatusHistory) and obj not in self.store[JobStatusHistory]:
                     self.store[JobStatusHistory].append(obj)
+                elif isinstance(obj, JobExtractionResult) and obj not in self.store[JobExtractionResult]:
+                    self.store[JobExtractionResult].append(obj)
+                elif isinstance(obj, JobRequirement) and obj not in self.store[JobRequirement]:
+                    self.store[JobRequirement].append(obj)
 
     def commit(self) -> None:
         with self._data_lock:
@@ -298,6 +345,8 @@ class InMemorySession:
                 self._sync_resume_relations(r)
             for j in self.store[DiscoveredJob]:
                 self._sync_job_relations(j)
+            for ext in self.store[JobExtractionResult]:
+                self._sync_extraction_relations(ext)
 
             self._pending.clear()
 
@@ -386,6 +435,9 @@ class InMemorySession:
         elif entity is DiscoveredJob:
             for j in matched:
                 self._sync_job_relations(j)
+        elif entity is JobExtractionResult:
+            for ext in matched:
+                self._sync_extraction_relations(ext)
         return matched
 
     def scalars(self, statement: Any) -> list[Any]:
@@ -422,6 +474,12 @@ def db_store() -> dict[type[Any], list[Any]]:
         JobScanRun: [],
         JobStatusHistory: [],
         UserJobMatch: [],
+        SkillTaxonomyEntry: [],
+        JobExtractionResult: [],
+        JobRequirement: [],
+        JobSkill: [],
+        JobResponsibility: [],
+        JobQualification: [],
     }
 
 

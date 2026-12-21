@@ -7,7 +7,12 @@ from app.models.discovered_job import DiscoveredJob
 from app.models.education import Education
 from app.models.experience import Experience
 from app.models.extracted_resume_data import ExtractedResumeData
+from app.models.job_extraction_result import JobExtractionResult
+from app.models.job_qualification import JobQualification
+from app.models.job_requirement import JobRequirement
+from app.models.job_responsibility import JobResponsibility
 from app.models.job_scan_run import JobScanRun
+from app.models.job_skill import JobSkill
 from app.models.job_source import JobSource
 from app.models.job_source_record import JobSourceRecord
 from app.models.job_status_history import JobStatusHistory
@@ -17,6 +22,7 @@ from app.models.project import Project
 from app.models.resume import Resume
 from app.models.resume_version import ResumeVersion
 from app.models.skill import UserSkill
+from app.models.skill_taxonomy import SkillTaxonomyEntry
 from app.models.user import User
 from app.models.user_job_match import UserJobMatch
 
@@ -40,4 +46,10 @@ __all__ = [
     "JobScanRun",
     "JobStatusHistory",
     "UserJobMatch",
+    "SkillTaxonomyEntry",
+    "JobExtractionResult",
+    "JobRequirement",
+    "JobSkill",
+    "JobResponsibility",
+    "JobQualification",
 ]

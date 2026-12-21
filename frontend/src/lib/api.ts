@@ -16,6 +16,7 @@ import type {
   ProjectItem,
   ResumeItem,
   ResumePortfolio,
+  StructuredJobData,
   User,
   UserProfile,
   UserSkill,
@@ -497,4 +498,7 @@ export const api = {
 
   listJobScans: (limit = 20) =>
     apiRequest<JobScanRunItem[]>(`/jobs/scans?limit=${limit}`),
+
+  getStructuredJob: (jobId: string) =>
+    apiRequest<StructuredJobData>(`/jobs/${jobId}/structured`),
 };

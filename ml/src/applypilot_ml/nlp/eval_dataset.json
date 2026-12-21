@@ -1,0 +1,110 @@
+[
+  {
+    "id": "jd-01",
+    "title": "AI/ML Engineering Intern",
+    "company_name": "NovaLabs",
+    "location": "San Francisco, CA",
+    "raw_description": "<p>About the role: Hybrid 6-month internship in San Francisco, CA.</p><h3>Responsibilities</h3><ul><li>Train and evaluate NLP and LLM pipelines using PyTorch.</li><li>Collaborate with engineers on production inference services.</li></ul><h3>Requirements</h3><ul><li>Currently pursuing B.Tech or M.S. in Computer Science, Class of 2026.</li><li>Minimum CGPA of 8.5 required.</li><li>Strong foundation in Python, ML, and PyTorch.</li><li>Strong communication skills and problem solving.</li></ul><h3>Preferred Qualifications</h3><ul><li>Experience with FastAPI, Docker, and PostgreSQL.</li><li>Optional: familiarity with Kubernetes.</li></ul><p>We are an Equal Opportunity Employer and do not discriminate.</p>",
+    "expected": {
+      "required_skills": ["Python", "Machine Learning", "PyTorch", "Communication", "Problem Solving"],
+      "preferred_skills": ["FastAPI", "Docker", "PostgreSQL"],
+      "optional_skills": ["Kubernetes"],
+      "education_requirements": ["B.Tech", "M.S.", "Computer Science"],
+      "graduation_year_min": 2026,
+      "min_cgpa": 8.5,
+      "min_experience_years": null,
+      "internship_duration_months": 6,
+      "work_mode": "hybrid"
+    }
+  },
+  {
+    "id": "jd-02",
+    "title": "Senior Backend Software Engineer",
+    "company_name": "CloudCore",
+    "location": "Remote",
+    "raw_description": "Remote position.\nResponsibilities\n- Design high-throughput APIs in Python and FastAPI.\n- Maintain PostgreSQL and Redis infrastructure.\nRequirements\n- 4-6 years of experience in backend systems.\n- Bachelor's degree in Computer Science.\n- Proficiency in Python, PostgreSQL, Docker, and REST API.\nNice to have\n- Experience with AWS and Kubernetes.\n- Optional: exposure to Celery.\nBy clicking Apply you agree to our privacy notice.",
+    "expected": {
+      "required_skills": ["Python", "FastAPI", "PostgreSQL", "Redis", "Docker", "REST API"],
+      "preferred_skills": ["AWS", "Kubernetes"],
+      "optional_skills": ["Celery"],
+      "education_requirements": ["B.S.", "Computer Science"],
+      "graduation_year_min": null,
+      "min_cgpa": null,
+      "min_experience_years": 4,
+      "internship_duration_months": null,
+      "work_mode": "remote"
+    }
+  },
+  {
+    "id": "jd-03",
+    "title": "Data Engineering Intern",
+    "company_name": "StreamFlow",
+    "location": "New York, NY",
+    "raw_description": "Join our onsite team for a 12-week internship.\nWhat you'll do\n- Build streaming ETL pipelines with Apache Spark and Apache Kafka.\nMinimum Qualifications\n- Graduating in 2026 or 2027 with B.S. in Data Science or Computer Science.\n- Knowledge of SQL, Python, Spark, and Kafka.\nPreferred Qualifications\n- Familiarity with Snowflake and dbt.",
+    "expected": {
+      "required_skills": ["Apache Spark", "Apache Kafka", "SQL", "Python"],
+      "preferred_skills": ["Snowflake", "dbt"],
+      "optional_skills": [],
+      "education_requirements": ["B.S.", "Computer Science", "Data Science"],
+      "graduation_year_min": 2026,
+      "min_cgpa": null,
+      "min_experience_years": null,
+      "internship_duration_months": 3,
+      "work_mode": "onsite"
+    }
+  },
+  {
+    "id": "jd-04",
+    "title": "Full-Stack Developer",
+    "company_name": "WebCraft",
+    "location": null,
+    "raw_description": "Responsibilities\n- Build user interfaces using JS, TypeScript, React, and Next.js.\nRequirements\n- 2+ years of experience with JS, TS, React, and Node.js.\n- Teamwork and agile delivery.\nPreferred Qualifications\n- PostgreSQL and GraphQL.",
+    "expected": {
+      "required_skills": ["JavaScript", "TypeScript", "React", "Next.js", "Node.js", "Team Collaboration", "Agile"],
+      "preferred_skills": ["PostgreSQL", "GraphQL"],
+      "optional_skills": [],
+      "education_requirements": [],
+      "graduation_year_min": null,
+      "min_cgpa": null,
+      "min_experience_years": 2,
+      "internship_duration_months": null,
+      "work_mode": "UNKNOWN"
+    }
+  },
+  {
+    "id": "jd-05",
+    "title": "Data Science Intern",
+    "company_name": "InsightAI",
+    "location": "Bengaluru, India",
+    "raw_description": "Hybrid role.\nResponsibilities\n- Perform exploratory data analysis with Pandas and NumPy.\nEligibility\n- B.Tech / M.Tech students graduating in 2027 with minimum CGPA 8.0.\n- Strong background in Python, SQL, ML, and scikit-learn.\nBonus\n- Deep Learning and TensorFlow.",
+    "expected": {
+      "required_skills": ["Pandas", "NumPy", "Python", "SQL", "Machine Learning", "scikit-learn"],
+      "preferred_skills": ["Deep Learning", "TensorFlow"],
+      "optional_skills": [],
+      "education_requirements": ["B.Tech", "M.Tech"],
+      "graduation_year_min": 2027,
+      "min_cgpa": 8.0,
+      "min_experience_years": null,
+      "internship_duration_months": null,
+      "work_mode": "hybrid"
+    }
+  },
+  {
+    "id": "jd-06",
+    "title": "Platform Engineer",
+    "company_name": "MinimalCorp",
+    "location": null,
+    "raw_description": "We are looking for a Platform Engineer to support Linux servers, Git workflows, and CI/CD pipelines.",
+    "expected": {
+      "required_skills": ["Linux", "Git", "CI/CD"],
+      "preferred_skills": [],
+      "optional_skills": [],
+      "education_requirements": [],
+      "graduation_year_min": null,
+      "min_cgpa": null,
+      "min_experience_years": null,
+      "internship_duration_months": null,
+      "work_mode": "UNKNOWN"
+    }
+  }
+]

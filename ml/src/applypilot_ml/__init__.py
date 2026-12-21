@@ -1,3 +1,3 @@
-"""ApplyPilot ML package placeholder for future matching and ranking pipelines."""
+"""ApplyPilot ML & NLP package."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

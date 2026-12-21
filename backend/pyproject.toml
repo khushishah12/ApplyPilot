@@ -6,5 +6,5 @@ requires-python = ">=3.11"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = [".", "../automation/src"]
+pythonpath = [".", "../automation/src", "../ml/src"]
 asyncio_mode = "auto"
