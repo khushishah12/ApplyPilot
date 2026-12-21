@@ -3,9 +3,14 @@
 from app.models.application import Application
 from app.models.base import Base
 from app.models.certification import Certification
+from app.models.discovered_job import DiscoveredJob
 from app.models.education import Education
 from app.models.experience import Experience
 from app.models.extracted_resume_data import ExtractedResumeData
+from app.models.job_scan_run import JobScanRun
+from app.models.job_source import JobSource
+from app.models.job_source_record import JobSourceRecord
+from app.models.job_status_history import JobStatusHistory
 from app.models.preference import ApplicationPreference
 from app.models.profile import UserProfile
 from app.models.project import Project
@@ -13,6 +18,7 @@ from app.models.resume import Resume
 from app.models.resume_version import ResumeVersion
 from app.models.skill import UserSkill
 from app.models.user import User
+from app.models.user_job_match import UserJobMatch
 
 __all__ = [
     "Base",
@@ -28,4 +34,10 @@ __all__ = [
     "Experience",
     "Certification",
     "Application",
+    "JobSource",
+    "DiscoveredJob",
+    "JobSourceRecord",
+    "JobScanRun",
+    "JobStatusHistory",
+    "UserJobMatch",
 ]

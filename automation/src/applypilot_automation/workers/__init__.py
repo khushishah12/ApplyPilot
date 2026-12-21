@@ -1,0 +1,1 @@
+"""Celery workers and Beat schedules for ApplyPilot."""

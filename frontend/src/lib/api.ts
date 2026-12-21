@@ -3,11 +3,16 @@ import type {
   AuthTokenResponse,
   CertificationItem,
   ComprehensiveProfile,
+  DiscoveredJob,
   EducationItem,
   ExperienceItem,
   ExtractedJsonShape,
   ExtractedResumeData,
   HealthStatus,
+  JobListResponse,
+  JobScanRunItem,
+  JobSourceItem,
+  ManualScanResponse,
   ProjectItem,
   ResumeItem,
   ResumePortfolio,
@@ -442,4 +447,54 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+
+  // Job Discovery (Phase 3)
+  listJobs: (params: Record<string, string | number | boolean | undefined>) => {
+    const qs = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) {
+      if (v !== undefined && v !== "") {
+        qs.set(k, String(v));
+      }
+    }
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return apiRequest<JobListResponse>(`/jobs${suffix}`);
+  },
+
+  saveJob: (jobId: string) =>
+    apiRequest<DiscoveredJob>(`/jobs/${jobId}/save`, { method: "POST" }),
+
+  dismissJob: (jobId: string) =>
+    apiRequest<DiscoveredJob>(`/jobs/${jobId}/dismiss`, { method: "POST" }),
+
+  triggerAutonomousScan: (payload?: { source_id?: string; use_async_worker?: boolean }) =>
+    apiRequest<ManualScanResponse>("/jobs/discover/scan", {
+      method: "POST",
+      body: JSON.stringify(payload || {}),
+    }),
+
+  listJobSources: () => apiRequest<JobSourceItem[]>("/jobs/sources"),
+
+  createJobSource: (payload: {
+    name: string;
+    platform: string;
+    board_identifier?: string | null;
+    base_url: string;
+    scan_frequency_minutes?: number;
+  }) =>
+    apiRequest<JobSourceItem>("/jobs/sources", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  updateJobSource: (
+    sourceId: string,
+    payload: { is_enabled?: boolean; scan_frequency_minutes?: number }
+  ) =>
+    apiRequest<JobSourceItem>(`/jobs/sources/${sourceId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  listJobScans: (limit = 20) =>
+    apiRequest<JobScanRunItem[]>(`/jobs/scans?limit=${limit}`),
 };

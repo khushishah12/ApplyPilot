@@ -286,3 +286,96 @@ export interface HealthStatus {
   database_latency_ms: number | null;
   database_error: string | null;
 }
+
+export interface DiscoveredJob {
+  id: string;
+  title: string;
+  company_name: string;
+  description: string;
+  location: string | null;
+  work_mode: string;
+  employment_type: string;
+  role_category: string | null;
+  required_skills: string[];
+  preferred_skills: string[];
+  education_requirements: string[];
+  graduation_year_min: number | null;
+  graduation_year_max: number | null;
+  min_cgpa: string | number | null;
+  min_experience_years: number | null;
+  max_experience_years: number | null;
+  internship_duration_months: number | null;
+  compensation_min: number | null;
+  compensation_max: number | null;
+  compensation_currency: string | null;
+  compensation_period: string | null;
+  posting_date: string | null;
+  deadline: string | null;
+  original_job_url: string;
+  direct_apply_url: string | null;
+  primary_source_platform: string;
+  source_identifier: string | null;
+  status: "DISCOVERED" | "ACTIVE" | "UPDATED" | "EXPIRED" | "CLOSED" | "REMOVED";
+  first_discovered_at: string;
+  last_seen_at: string;
+  discovery_reason: string | null;
+  matched_criteria: Record<string, unknown> | null;
+  is_saved: boolean;
+  is_dismissed: boolean;
+}
+
+export interface JobListResponse {
+  items: DiscoveredJob[];
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+}
+
+export interface JobSourceItem {
+  id: string;
+  name: string;
+  platform: string;
+  board_identifier: string | null;
+  base_url: string;
+  is_enabled: boolean;
+  respect_robots_txt: boolean;
+  rate_limit_rpm: number;
+  scan_frequency_minutes: number;
+  health_status: string;
+  consecutive_failures: number;
+  last_scanned_at: string | null;
+  next_scan_at: string | null;
+  last_error: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface JobScanRunItem {
+  id: string;
+  job_source_id: string | null;
+  user_id: string | null;
+  trigger_type: string;
+  status: string;
+  celery_task_id: string | null;
+  jobs_fetched: number;
+  jobs_created: number;
+  jobs_updated: number;
+  jobs_deduplicated: number;
+  jobs_expired_or_closed: number;
+  error_message: string | null;
+  started_at: string;
+  completed_at: string | null;
+}
+
+export interface ManualScanResponse {
+  mode: "celery_queued" | "direct_sync";
+  celery_task_id: string | null;
+  sources_scanned: number;
+  jobs_created: number;
+  jobs_updated: number;
+  jobs_deduplicated: number;
+  jobs_expired_or_closed: number;
+  personalized_matches: number;
+  scan_runs: JobScanRunItem[];
+}

@@ -99,6 +99,16 @@ class Settings(BaseSettings):
     R2_PRESIGNED_URL_TTL_SECONDS: int = Field(default=300, ge=30, le=3600)
     MAX_RESUME_SIZE_BYTES: int = Field(default=10 * 1024 * 1024, ge=1024, le=25 * 1024 * 1024)
 
+    # Redis, Celery & Job Discovery (Phase 3)
+    REDIS_URL: str = Field(default="redis://localhost:6379/0")
+    CELERY_BROKER_URL: str = Field(default="redis://localhost:6379/0")
+    CELERY_RESULT_BACKEND: str = Field(default="redis://localhost:6379/1")
+    DISCOVERY_USER_AGENT: str = Field(
+        default="ApplyPilotBot/0.3 (+https://applypilot.ai; polite-job-discovery)"
+    )
+    DISCOVERY_DEFAULT_SCAN_FREQUENCY_MINUTES: int = Field(default=1440, ge=15, le=10080)
+    DISCOVERY_HTTP_TIMEOUT_SECONDS: int = Field(default=15, ge=3, le=60)
+
     # CORS & Frontend
     FRONTEND_URL: str = Field(default="http://localhost:3000")
     CORS_ORIGINS: Annotated[list[str], NoDecode] = Field(

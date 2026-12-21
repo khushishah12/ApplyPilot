@@ -30,9 +30,14 @@ from app.core.config import get_settings
 from app.core.database import get_db
 from app.main import create_app
 from app.models.certification import Certification
+from app.models.discovered_job import DiscoveredJob
 from app.models.education import Education
 from app.models.experience import Experience
 from app.models.extracted_resume_data import ExtractedResumeData
+from app.models.job_scan_run import JobScanRun
+from app.models.job_source import JobSource
+from app.models.job_source_record import JobSourceRecord
+from app.models.job_status_history import JobStatusHistory
 from app.models.preference import ApplicationPreference
 from app.models.profile import UserProfile
 from app.models.project import Project
@@ -40,6 +45,7 @@ from app.models.resume import Resume
 from app.models.resume_version import ResumeVersion
 from app.models.skill import UserSkill
 from app.models.user import User
+from app.models.user_job_match import UserJobMatch
 from app.services.storage import sanitize_filename, get_resume_storage
 
 
@@ -155,6 +161,45 @@ class InMemorySession:
                 obj.achievements = [] if obj.achievements is None else obj.achievements
                 obj.is_internship = bool(obj.is_internship)
                 obj.is_current = bool(obj.is_current)
+        elif isinstance(obj, JobSource):
+            obj.is_enabled = True if obj.is_enabled is None else obj.is_enabled
+            obj.respect_robots_txt = True if obj.respect_robots_txt is None else obj.respect_robots_txt
+            obj.rate_limit_rpm = obj.rate_limit_rpm or 30
+            obj.scan_frequency_minutes = obj.scan_frequency_minutes or 1440
+            obj.health_status = obj.health_status or "healthy"
+            obj.consecutive_failures = 0 if obj.consecutive_failures is None else obj.consecutive_failures
+            obj.config_json = {} if obj.config_json is None else obj.config_json
+        elif isinstance(obj, DiscoveredJob):
+            obj.required_skills = [] if obj.required_skills is None else obj.required_skills
+            obj.preferred_skills = [] if obj.preferred_skills is None else obj.preferred_skills
+            obj.education_requirements = [] if obj.education_requirements is None else obj.education_requirements
+            obj.status = obj.status or "DISCOVERED"
+            obj.work_mode = obj.work_mode or "unknown"
+            obj.employment_type = obj.employment_type or "full_time"
+            obj.first_discovered_at = obj.first_discovered_at or now
+            obj.last_seen_at = obj.last_seen_at or now
+            if getattr(obj, "source_records", None) is None:
+                obj.source_records = []
+            if getattr(obj, "status_history", None) is None:
+                obj.status_history = []
+        elif isinstance(obj, JobSourceRecord):
+            obj.last_seen_at = obj.last_seen_at or now
+            obj.is_present_in_last_scan = True if obj.is_present_in_last_scan is None else obj.is_present_in_last_scan
+        elif isinstance(obj, JobScanRun):
+            obj.trigger_type = obj.trigger_type or "scheduled"
+            obj.status = obj.status or "running"
+            obj.jobs_fetched = obj.jobs_fetched or 0
+            obj.jobs_created = obj.jobs_created or 0
+            obj.jobs_updated = obj.jobs_updated or 0
+            obj.jobs_deduplicated = obj.jobs_deduplicated or 0
+            obj.jobs_expired_or_closed = obj.jobs_expired_or_closed or 0
+            obj.started_at = obj.started_at or now
+        elif isinstance(obj, JobStatusHistory):
+            obj.changed_at = obj.changed_at or now
+        elif isinstance(obj, UserJobMatch):
+            obj.matched_criteria = {} if obj.matched_criteria is None else obj.matched_criteria
+            obj.is_saved = bool(obj.is_saved)
+            obj.is_dismissed = bool(obj.is_dismissed)
 
     def _sync_resume_relations(self, resume: Resume) -> None:
         versions = [
@@ -166,6 +211,27 @@ class InMemorySession:
             (e for e in self.store[ExtractedResumeData] if e.resume_id == resume.id),
             None,
         )
+
+    def _sync_job_relations(self, job: DiscoveredJob) -> None:
+        job.source_records = [
+            r for r in self.store[JobSourceRecord] if r.discovered_job_id == job.id
+        ]
+        history = [
+            h for h in self.store[JobStatusHistory] if h.discovered_job_id == job.id
+        ]
+        history.sort(key=lambda h: h.changed_at, reverse=True)
+        job.status_history = history
+
+    def flush(self) -> None:
+        with self._data_lock:
+            for obj in list(self._pending):
+                self._ensure_defaults(obj)
+                if isinstance(obj, DiscoveredJob) and obj not in self.store[DiscoveredJob]:
+                    self.store[DiscoveredJob].append(obj)
+                elif isinstance(obj, JobSourceRecord) and obj not in self.store[JobSourceRecord]:
+                    self.store[JobSourceRecord].append(obj)
+                elif isinstance(obj, JobStatusHistory) and obj not in self.store[JobStatusHistory]:
+                    self.store[JobStatusHistory].append(obj)
 
     def commit(self) -> None:
         with self._data_lock:
@@ -230,6 +296,8 @@ class InMemorySession:
 
             for r in self.store[Resume]:
                 self._sync_resume_relations(r)
+            for j in self.store[DiscoveredJob]:
+                self._sync_job_relations(j)
 
             self._pending.clear()
 
@@ -268,6 +336,8 @@ class InMemorySession:
         right = criterion.right
         expected = getattr(right, "value", None)
 
+        if op_name == "is_not":
+            return row_val is not expected
         if op_name == "is_":
             if expected is None and hasattr(right, "__class__"):
                 cls_name = right.__class__.__name__.lower()
@@ -278,6 +348,14 @@ class InMemorySession:
             return row_val is expected
         if op_name == "ne":
             return row_val != expected
+        if op_name == "lt":
+            return row_val is not None and row_val < expected
+        if op_name == "le":
+            return row_val is not None and row_val <= expected
+        if op_name == "gt":
+            return row_val is not None and row_val > expected
+        if op_name == "in_op":
+            return row_val in (expected or ())
         return row_val == expected
 
     def _query_rows(self, statement: Any) -> list[Any]:
@@ -305,6 +383,9 @@ class InMemorySession:
         if entity is Resume:
             for r in matched:
                 self._sync_resume_relations(r)
+        elif entity is DiscoveredJob:
+            for j in matched:
+                self._sync_job_relations(j)
         return matched
 
     def scalars(self, statement: Any) -> list[Any]:
@@ -335,6 +416,12 @@ def db_store() -> dict[type[Any], list[Any]]:
         Project: [],
         Experience: [],
         Certification: [],
+        JobSource: [],
+        DiscoveredJob: [],
+        JobSourceRecord: [],
+        JobScanRun: [],
+        JobStatusHistory: [],
+        UserJobMatch: [],
     }
 
 

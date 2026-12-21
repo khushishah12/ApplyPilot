@@ -43,7 +43,7 @@ const NAV_ITEMS: NavItem[] = [
     label: "Job Discovery",
     href: "/dashboard/jobs",
     icon: Briefcase,
-    badge: "Phase 3",
+    badge: "Auto",
   },
   {
     label: "Applications",
@@ -210,7 +210,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             </span>
           </div>
           <div className="flex items-center gap-3">
-            <Badge variant="success">Phase 2 Active</Badge>
+            <Badge variant="success">Phase 3 Active</Badge>
             <Button
               variant="outline"
               size="sm"

@@ -258,7 +258,7 @@ export default function DashboardOverviewPage() {
                   </p>
                 </div>
               </div>
-              <Badge variant="secondary">Phase 3</Badge>
+              <Badge variant="success">Live</Badge>
             </Link>
 
             <Link

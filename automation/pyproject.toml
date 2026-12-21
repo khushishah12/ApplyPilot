@@ -1,9 +1,15 @@
 [project]
 name = "applypilot-automation"
 version = "0.1.0"
-description = "ApplyPilot job discovery and browser automation module (Phase 1 scaffold)"
+description = "ApplyPilot autonomous job discovery, connectors, Celery workers, and browser automation"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "beautifulsoup4>=4.12.3,<5.0.0",
+    "celery>=5.4.0,<6.0.0",
+    "defusedxml>=0.7.1,<1.0.0",
+    "httpx>=0.28.0,<1.0.0",
+    "redis>=5.2.0,<6.0.0",
+]
 
 [build-system]
 requires = ["setuptools>=68"]

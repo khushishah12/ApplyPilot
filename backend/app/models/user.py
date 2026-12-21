@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from app.models.project import Project
     from app.models.resume import Resume
     from app.models.skill import UserSkill
+    from app.models.user_job_match import UserJobMatch
 
 
 class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):
@@ -93,6 +94,11 @@ class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         passive_deletes=True,
     )
     applications: Mapped[list["Application"]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    job_matches: Mapped[list["UserJobMatch"]] = relationship(
         back_populates="user",
         cascade="all, delete-orphan",
         passive_deletes=True,

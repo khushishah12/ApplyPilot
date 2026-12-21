@@ -33,11 +33,39 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
-  # Optional Redis broker reserved for Phase 2+ Celery background jobs
+  # Redis + Celery Worker & Beat for scheduled autonomous job discovery
   redis:
     image: redis:7-alpine
     container_name: applypilot-redis
     profiles: ["workers"]
     ports:
       - "6379:6379"
+    restart: unless-stopped
+
+  celery-worker:
+    build:
+      context: ..
+      dockerfile: infrastructure/Dockerfile.backend
+    container_name: applypilot-celery-worker
+    profiles: ["workers"]
+    env_file:
+      - ../.env
+    command: ["celery", "-A", "applypilot_automation.workers.celery_app:celery_app", "worker", "--loglevel=info"]
+    depends_on:
+      - redis
+      - backend
+    restart: unless-stopped
+
+  celery-beat:
+    build:
+      context: ..
+      dockerfile: infrastructure/Dockerfile.backend
+    container_name: applypilot-celery-beat
+    profiles: ["workers"]
+    env_file:
+      - ../.env
+    command: ["celery", "-A", "applypilot_automation.workers.celery_app:celery_app", "beat", "--loglevel=info"]
+    depends_on:
+      - redis
+      - backend
     restart: unless-stopped
