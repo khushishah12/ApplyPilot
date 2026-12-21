@@ -1,0 +1,1 @@
+# Model checkpoints & binaries are stored in ml/artifacts/ (never as large blobs in Neon)

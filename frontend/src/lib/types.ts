@@ -436,3 +436,24 @@ export interface StructuredJobData {
     description: string;
   }>;
 }
+
+export interface RankedResumeMatch {
+  resume_id: string;
+  slot_number: number;
+  title: string;
+  rank: number;
+  bi_encoder_score: number;
+  cross_encoder_score: number | null;
+  final_score_pct: number;
+  model_version: string;
+}
+
+export interface RankThreeResumesResponse {
+  job_id: string;
+  job_title: string;
+  company_name: string;
+  active_resumes_evaluated: number;
+  best_resume_id: string | null;
+  best_score_pct: number | null;
+  rankings: RankedResumeMatch[];
+}

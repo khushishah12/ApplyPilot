@@ -33,3 +33,10 @@ pnpm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# ML large checkpoints & local MLflow store
+ml/experiments/mlruns/
+ml/artifacts/**/*.safetensors
+ml/artifacts/**/*.bin
+ml/artifacts/**/*.pt
+ml/artifacts/**/*.pkl

@@ -37,6 +37,7 @@ import type {
   JobListResponse,
   JobScanRunItem,
   JobSourceItem,
+  RankThreeResumesResponse,
   StructuredJobData,
 } from "@/lib/types";
 
@@ -80,6 +81,8 @@ export default function JobDiscoveryPage() {
   const [selectedJob, setSelectedJob] = useState<DiscoveredJob | null>(null);
   const [structuredJob, setStructuredJob] = useState<StructuredJobData | null>(null);
   const [loadingStructured, setLoadingStructured] = useState(false);
+  const [resumeRankings, setResumeRankings] = useState<RankThreeResumesResponse | null>(null);
+  const [rankingResumes, setRankingResumes] = useState(false);
 
   // Filters & sorting
   const [search, setSearch] = useState("");
@@ -163,6 +166,7 @@ export default function JobDiscoveryPage() {
   }, [feedMode, loadJobs, loadSourcesAndScans]);
 
   useEffect(() => {
+    setResumeRankings(null);
     if (!selectedJob) {
       setStructuredJob(null);
       return;
@@ -184,6 +188,19 @@ export default function JobDiscoveryPage() {
       active = false;
     };
   }, [selectedJob]);
+
+  async function handleRankMyResumes(job: DiscoveredJob) {
+    setRankingResumes(true);
+    setError(null);
+    try {
+      const res = await api.rankResumesForJob(job.id, true);
+      setResumeRankings(res);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.detail : "Failed to rank resumes for job.");
+    } finally {
+      setRankingResumes(false);
+    }
+  }
 
   async function handleRunAutonomousScan() {
     setScanning(true);
@@ -646,6 +663,15 @@ export default function JobDiscoveryPage() {
                         ) : null}
 
                         <div className="flex flex-wrap gap-2">
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            disabled={rankingResumes}
+                            onClick={() => void handleRankMyResumes(selectedJob)}
+                          >
+                            <Sparkles className="h-3.5 w-3.5" />
+                            {rankingResumes ? "Scoring 3 resumes..." : "Rank My 3 Resumes"}
+                          </Button>
                           <Button size="sm" className="flex-1" asChild>
                             <a
                               href={selectedJob.direct_apply_url || selectedJob.original_job_url}
@@ -664,6 +690,35 @@ export default function JobDiscoveryPage() {
                             Dismiss
                           </Button>
                         </div>
+
+                        {resumeRankings && (
+                          <div className="space-y-2 rounded-lg border bg-slate-50 p-3">
+                            <p className="font-semibold text-slate-800">
+                              DL Resume Match Ranking ({resumeRankings.active_resumes_evaluated} active)
+                            </p>
+                            {resumeRankings.rankings.length === 0 ? (
+                              <p className="text-muted-foreground">
+                                Upload your 3 resumes in Resumes to score fit.
+                              </p>
+                            ) : (
+                              <div className="space-y-1.5">
+                                {resumeRankings.rankings.map((item) => (
+                                  <div
+                                    key={item.resume_id}
+                                    className="flex items-center justify-between rounded border bg-white px-2.5 py-1.5"
+                                  >
+                                    <span>
+                                      #{item.rank} Slot {item.slot_number}: {item.title}
+                                    </span>
+                                    <Badge variant={item.rank === 1 ? "success" : "secondary"}>
+                                      {item.final_score_pct}%
+                                    </Badge>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </CardContent>
                     </Card>
                   ) : (

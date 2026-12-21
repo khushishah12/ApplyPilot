@@ -1,0 +1,9 @@
+{
+  "base_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "epochs": 2,
+  "batch_size": 16,
+  "learning_rate": 2e-05,
+  "cosine_pair_count": 240,
+  "hard_negative_triplet_count": 132,
+  "output_dir": "D:\\projects\\ApplyPilot\\ml\\artifacts\\bi_encoder_finetuned_v1"
+}

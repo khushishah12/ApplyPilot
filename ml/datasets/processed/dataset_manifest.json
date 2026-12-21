@@ -1,0 +1,46 @@
+{
+  "dataset_version": "2026.12.v1",
+  "total_pairs": 480,
+  "total_candidates": 16,
+  "split_counts": {
+    "train": 240,
+    "val": 120,
+    "test": 120
+  },
+  "candidate_splits": {
+    "train": [
+      "cand-01-a",
+      "cand-01-b",
+      "cand-02-a",
+      "cand-02-b",
+      "cand-03-a",
+      "cand-03-b",
+      "cand-04-a",
+      "cand-04-b"
+    ],
+    "val": [
+      "cand-01-c",
+      "cand-02-c",
+      "cand-03-c",
+      "cand-04-c"
+    ],
+    "test": [
+      "cand-01-d",
+      "cand-02-d",
+      "cand-03-d",
+      "cand-04-d"
+    ]
+  },
+  "label_distribution": {
+    "0": 180,
+    "1": 168,
+    "2": 84,
+    "3": 48
+  },
+  "sha256": {
+    "all": "b76ad0084ec789213318f7f94938e0a1832097fe5001ba9d850c1a751f681015",
+    "train": "01ef767dfb43dbbe51832d0418b59370ed1081adcd91dac9bec18440f6520d22",
+    "val": "90bc36da769056356fe4bd851df865623e2527246b7a48a7446f3fc9694dc337",
+    "test": "5fc20f41f4ff0ec5752def4d3048ad8ffb4fc270d4e7a77994733a926963cb45"
+  }
+}

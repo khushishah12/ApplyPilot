@@ -14,6 +14,7 @@ import type {
   JobSourceItem,
   ManualScanResponse,
   ProjectItem,
+  RankThreeResumesResponse,
   ResumeItem,
   ResumePortfolio,
   StructuredJobData,
@@ -501,4 +502,10 @@ export const api = {
 
   getStructuredJob: (jobId: string) =>
     apiRequest<StructuredJobData>(`/jobs/${jobId}/structured`),
+
+  rankResumesForJob: (jobId: string, useReranker = true) =>
+    apiRequest<RankThreeResumesResponse>(`/ml/rank-resumes/${jobId}`, {
+      method: "POST",
+      body: JSON.stringify({ use_reranker: useReranker }),
+    }),
 };

@@ -1,0 +1,163 @@
+{
+  "generated_at": "2026-12-21T06:00:48.630931+00:00",
+  "dataset_manifest": {
+    "dataset_version": "2026.12.v1",
+    "total_pairs": 480,
+    "total_candidates": 16,
+    "split_counts": {
+      "train": 240,
+      "val": 120,
+      "test": 120
+    },
+    "candidate_splits": {
+      "train": [
+        "cand-01-a",
+        "cand-01-b",
+        "cand-02-a",
+        "cand-02-b",
+        "cand-03-a",
+        "cand-03-b",
+        "cand-04-a",
+        "cand-04-b"
+      ],
+      "val": [
+        "cand-01-c",
+        "cand-02-c",
+        "cand-03-c",
+        "cand-04-c"
+      ],
+      "test": [
+        "cand-01-d",
+        "cand-02-d",
+        "cand-03-d",
+        "cand-04-d"
+      ]
+    },
+    "label_distribution": {
+      "0": 180,
+      "1": 168,
+      "2": 84,
+      "3": 48
+    },
+    "sha256": {
+      "all": "b76ad0084ec789213318f7f94938e0a1832097fe5001ba9d850c1a751f681015",
+      "train": "01ef767dfb43dbbe51832d0418b59370ed1081adcd91dac9bec18440f6520d22",
+      "val": "90bc36da769056356fe4bd851df865623e2527246b7a48a7446f3fc9694dc337",
+      "test": "5fc20f41f4ff0ec5752def4d3048ad8ffb4fc270d4e7a77994733a926963cb45"
+    }
+  },
+  "mlflow_tracking_uri": "file:///D:/projects/ApplyPilot/ml/experiments/mlruns",
+  "mlflow_run_ids": {
+    "tfidf-cosine-baseline": "3f9ced1f070947579f27e34c06d6e77e",
+    "all-MiniLM-L6-v2": "fb23d97960d943ada4acdab34dba19bd",
+    "all-mpnet-base-v2": "e5b52f6c14b842b2a4413b14491342a4",
+    "bi-encoder-finetuned-v1": "dd32ed0b074c4023857f21920518301f",
+    "cross-encoder-reranker-top5": "85cb08a0755b48acadfe4d25db857d77"
+  },
+  "training_config": {
+    "base_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "epochs": 2,
+    "batch_size": 16,
+    "learning_rate": 2e-05,
+    "cosine_pair_count": 240,
+    "hard_negative_triplet_count": 132,
+    "output_dir": "D:\\projects\\ApplyPilot\\ml\\artifacts\\bi_encoder_finetuned_v1"
+  },
+  "test_evaluations": [
+    {
+      "model_name": "tfidf-cosine-baseline",
+      "split_name": "test",
+      "num_queries": 12,
+      "num_pairs": 120,
+      "recall_at_1": 0.3611,
+      "recall_at_3": 0.9028,
+      "recall_at_5": 1.0,
+      "precision_at_1": 0.9167,
+      "precision_at_3": 0.8056,
+      "precision_at_5": 0.55,
+      "mrr": 0.9583,
+      "ndcg_at_3": 0.9467,
+      "ndcg_at_5": 0.9602,
+      "threshold": 0.1,
+      "precision": 0.9375,
+      "recall": 0.4545,
+      "f1": 0.6122
+    },
+    {
+      "model_name": "all-MiniLM-L6-v2",
+      "split_name": "test",
+      "num_queries": 12,
+      "num_pairs": 120,
+      "recall_at_1": 0.3889,
+      "recall_at_3": 0.8056,
+      "recall_at_5": 0.9722,
+      "precision_at_1": 1.0,
+      "precision_at_3": 0.7222,
+      "precision_at_5": 0.5333,
+      "mrr": 1.0,
+      "ndcg_at_3": 0.9326,
+      "ndcg_at_5": 0.964,
+      "threshold": 0.6,
+      "precision": 0.7949,
+      "recall": 0.9394,
+      "f1": 0.8611
+    },
+    {
+      "model_name": "all-mpnet-base-v2",
+      "split_name": "test",
+      "num_queries": 12,
+      "num_pairs": 120,
+      "recall_at_1": 0.3472,
+      "recall_at_3": 0.7778,
+      "recall_at_5": 0.9167,
+      "precision_at_1": 0.9167,
+      "precision_at_3": 0.6944,
+      "precision_at_5": 0.5,
+      "mrr": 0.9583,
+      "ndcg_at_3": 0.8777,
+      "ndcg_at_5": 0.8865,
+      "threshold": 0.6,
+      "precision": 0.7812,
+      "recall": 0.7576,
+      "f1": 0.7692
+    },
+    {
+      "model_name": "bi-encoder-finetuned-v1",
+      "split_name": "test",
+      "num_queries": 12,
+      "num_pairs": 120,
+      "recall_at_1": 0.3889,
+      "recall_at_3": 0.9583,
+      "recall_at_5": 1.0,
+      "precision_at_1": 1.0,
+      "precision_at_3": 0.8611,
+      "precision_at_5": 0.55,
+      "mrr": 1.0,
+      "ndcg_at_3": 1.0,
+      "ndcg_at_5": 0.9927,
+      "threshold": 0.5,
+      "precision": 1.0,
+      "recall": 0.9091,
+      "f1": 0.9524
+    },
+    {
+      "model_name": "cross-encoder-reranker-top5",
+      "split_name": "test",
+      "num_queries": 12,
+      "num_pairs": 120,
+      "recall_at_1": 0.3889,
+      "recall_at_3": 0.9306,
+      "recall_at_5": 1.0,
+      "precision_at_1": 1.0,
+      "precision_at_3": 0.8333,
+      "precision_at_5": 0.55,
+      "mrr": 1.0,
+      "ndcg_at_3": 0.992,
+      "ndcg_at_5": 0.9919,
+      "threshold": 0.75,
+      "precision": 0.8286,
+      "recall": 0.8788,
+      "f1": 0.8529
+    }
+  ]
+}

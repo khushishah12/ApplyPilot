@@ -16,6 +16,14 @@ from app.models.job_skill import JobSkill
 from app.models.job_source import JobSource
 from app.models.job_source_record import JobSourceRecord
 from app.models.job_status_history import JobStatusHistory
+from app.models.ml_models import (
+    MLEvaluationSummary,
+    MLModel,
+    MLModelFeedback,
+    MLModelVersion,
+    MLTrainingRun,
+    ResumeJobMatchScore,
+)
 from app.models.preference import ApplicationPreference
 from app.models.profile import UserProfile
 from app.models.project import Project
@@ -52,4 +60,10 @@ __all__ = [
     "JobSkill",
     "JobResponsibility",
     "JobQualification",
+    "MLModel",
+    "MLModelVersion",
+    "MLTrainingRun",
+    "MLEvaluationSummary",
+    "ResumeJobMatchScore",
+    "MLModelFeedback",
 ]

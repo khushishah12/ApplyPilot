@@ -43,6 +43,14 @@ from app.models.job_skill import JobSkill
 from app.models.job_source import JobSource
 from app.models.job_source_record import JobSourceRecord
 from app.models.job_status_history import JobStatusHistory
+from app.models.ml_models import (
+    MLEvaluationSummary,
+    MLModel,
+    MLModelFeedback,
+    MLModelVersion,
+    MLTrainingRun,
+    ResumeJobMatchScore,
+)
 from app.models.preference import ApplicationPreference
 from app.models.profile import UserProfile
 from app.models.project import Project
@@ -225,6 +233,17 @@ class InMemorySession:
             obj.hard_requirements = [] if obj.hard_requirements is None else obj.hard_requirements
             obj.preferred_summary = [] if obj.preferred_summary is None else obj.preferred_summary
             obj.processed_at = obj.processed_at or now
+        elif isinstance(obj, MLModel):
+            if getattr(obj, "versions", None) is None:
+                obj.versions = []
+        elif isinstance(obj, MLModelVersion):
+            obj.is_active = bool(obj.is_active)
+            obj.metrics_summary = {} if obj.metrics_summary is None else obj.metrics_summary
+        elif isinstance(obj, MLTrainingRun):
+            obj.hyperparameters = {} if obj.hyperparameters is None else obj.hyperparameters
+            obj.started_at = obj.started_at or now
+        elif isinstance(obj, ResumeJobMatchScore):
+            obj.computed_at = obj.computed_at or now
 
     def _sync_resume_relations(self, resume: Resume) -> None:
         versions = [
@@ -265,6 +284,9 @@ class InMemorySession:
         quals.sort(key=lambda q: q.order_index)
         ext.qualifications = quals
 
+    def _sync_ml_model_relations(self, model: MLModel) -> None:
+        model.versions = [v for v in self.store[MLModelVersion] if v.model_id == model.id]
+
     def flush(self) -> None:
         with self._data_lock:
             for obj in list(self._pending):
@@ -279,6 +301,12 @@ class InMemorySession:
                     self.store[JobExtractionResult].append(obj)
                 elif isinstance(obj, JobRequirement) and obj not in self.store[JobRequirement]:
                     self.store[JobRequirement].append(obj)
+                elif isinstance(obj, MLModel) and obj not in self.store[MLModel]:
+                    self.store[MLModel].append(obj)
+                elif isinstance(obj, MLModelVersion) and obj not in self.store[MLModelVersion]:
+                    self.store[MLModelVersion].append(obj)
+                elif isinstance(obj, MLTrainingRun) and obj not in self.store[MLTrainingRun]:
+                    self.store[MLTrainingRun].append(obj)
 
     def commit(self) -> None:
         with self._data_lock:
@@ -347,6 +375,8 @@ class InMemorySession:
                 self._sync_job_relations(j)
             for ext in self.store[JobExtractionResult]:
                 self._sync_extraction_relations(ext)
+            for mlm in self.store[MLModel]:
+                self._sync_ml_model_relations(mlm)
 
             self._pending.clear()
 
@@ -438,6 +468,9 @@ class InMemorySession:
         elif entity is JobExtractionResult:
             for ext in matched:
                 self._sync_extraction_relations(ext)
+        elif entity is MLModel:
+            for mlm in matched:
+                self._sync_ml_model_relations(mlm)
         return matched
 
     def scalars(self, statement: Any) -> list[Any]:
@@ -480,6 +513,12 @@ def db_store() -> dict[type[Any], list[Any]]:
         JobSkill: [],
         JobResponsibility: [],
         JobQualification: [],
+        MLModel: [],
+        MLModelVersion: [],
+        MLTrainingRun: [],
+        MLEvaluationSummary: [],
+        ResumeJobMatchScore: [],
+        MLModelFeedback: [],
     }
 
 
