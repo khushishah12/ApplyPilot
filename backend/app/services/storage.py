@@ -57,6 +57,15 @@ class ResumeStorageBackend(Protocol):
         file_name: str,
     ) -> str: ...
 
+    def build_knowledge_object_key(
+        self,
+        *,
+        user_id: UUID,
+        document_id: UUID,
+        version_number: int,
+        file_name: str,
+    ) -> str: ...
+
     def upload_object(self, *, key: str, data: bytes, content_type: str) -> None: ...
 
     def delete_object(self, *, key: str) -> None: ...
@@ -177,6 +186,17 @@ class CloudflareR2StorageService:
     ) -> str:
         safe_name = sanitize_filename(file_name)
         return f"users/{user_id}/resumes/{resume_id}/v{version_number}/{safe_name}"
+
+    def build_knowledge_object_key(
+        self,
+        *,
+        user_id: UUID,
+        document_id: UUID,
+        version_number: int,
+        file_name: str,
+    ) -> str:
+        safe_name = sanitize_filename(file_name)
+        return f"users/{user_id}/knowledge/{document_id}/v{version_number}/{safe_name}"
 
     def upload_object(self, *, key: str, data: bytes, content_type: str) -> None:
         client = self._get_client()

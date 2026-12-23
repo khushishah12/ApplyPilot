@@ -35,6 +35,14 @@ from app.models.ml_recommendation import (
 from app.models.preference import ApplicationPreference
 from app.models.profile import UserProfile
 from app.models.project import Project
+from app.models.rag_assistant import (
+    AnswerApproval,
+    AnswerSource,
+    ApplicationQuestion,
+    GeneratedAnswer,
+    KnowledgeChunk,
+    KnowledgeDocument,
+)
 from app.models.resume import Resume
 from app.models.resume_version import ResumeVersion
 from app.models.skill import UserSkill
@@ -80,4 +88,10 @@ __all__ = [
     "JobSuitabilityPrediction",
     "ResumeRecommendation",
     "RecommendationFeedback",
+    "KnowledgeDocument",
+    "KnowledgeChunk",
+    "ApplicationQuestion",
+    "GeneratedAnswer",
+    "AnswerSource",
+    "AnswerApproval",
 ]

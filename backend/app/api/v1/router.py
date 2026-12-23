@@ -11,6 +11,7 @@ from app.api.v1.endpoints import (
     preferences,
     profile,
     profile_entities,
+    rag_assistant,
     recommendations,
     resumes,
 )
@@ -27,3 +28,4 @@ api_router.include_router(nlp_jobs.router)
 api_router.include_router(jobs.router)
 api_router.include_router(ml_matching.router)
 api_router.include_router(recommendations.router)
+api_router.include_router(rag_assistant.router)

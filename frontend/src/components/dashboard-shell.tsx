@@ -46,10 +46,10 @@ const NAV_ITEMS: NavItem[] = [
     badge: "Auto",
   },
   {
-    label: "Applications",
+    label: "AI Assistant & Apps",
     href: "/dashboard/applications",
     icon: Send,
-    badge: "Phase 4",
+    badge: "RAG QA",
   },
   { label: "Settings", href: "/dashboard/settings", icon: Settings },
 ];

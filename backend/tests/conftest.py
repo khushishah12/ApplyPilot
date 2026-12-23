@@ -63,6 +63,14 @@ from app.models.ml_recommendation import (
 from app.models.preference import ApplicationPreference
 from app.models.profile import UserProfile
 from app.models.project import Project
+from app.models.rag_assistant import (
+    AnswerApproval,
+    AnswerSource,
+    ApplicationQuestion,
+    GeneratedAnswer,
+    KnowledgeChunk,
+    KnowledgeDocument,
+)
 from app.models.resume import Resume
 from app.models.resume_version import ResumeVersion
 from app.models.skill import UserSkill
@@ -89,6 +97,17 @@ class FakeResumeStorage:
     ) -> str:
         safe = sanitize_filename(file_name)
         return f"users/{user_id}/resumes/{resume_id}/v{version_number}/{safe}"
+
+    def build_knowledge_object_key(
+        self,
+        *,
+        user_id: UUID,
+        document_id: UUID,
+        version_number: int,
+        file_name: str,
+    ) -> str:
+        safe = sanitize_filename(file_name)
+        return f"users/{user_id}/knowledge/{document_id}/v{version_number}/{safe}"
 
     def upload_object(self, *, key: str, data: bytes, content_type: str) -> None:
         with self._lock:
@@ -296,30 +315,50 @@ class InMemorySession:
     def _sync_ml_model_relations(self, model: MLModel) -> None:
         model.versions = [v for v in self.store[MLModelVersion] if v.model_id == model.id]
 
+    def _sync_generated_answer_relations(self, ans: GeneratedAnswer) -> None:
+        sources = [s for s in self.store[AnswerSource] if s.generated_answer_id == ans.id]
+        sources.sort(key=lambda s: s.rank_order)
+        ans.sources = sources
+        approvals = [a for a in self.store[AnswerApproval] if a.generated_answer_id == ans.id]
+        approvals.sort(key=lambda a: a.decided_at, reverse=True)
+        ans.approvals = approvals
+
     def flush(self) -> None:
         with self._data_lock:
+            for obj in list(self._to_delete):
+                model_cls = type(obj)
+                if obj in self.store.get(model_cls, []):
+                    self.store[model_cls].remove(obj)
+                if isinstance(obj, KnowledgeDocument):
+                    self.store[KnowledgeChunk] = [
+                        c for c in self.store[KnowledgeChunk] if c.document_id != obj.id
+                    ]
             for obj in list(self._pending):
                 self._ensure_defaults(obj)
-                if isinstance(obj, DiscoveredJob) and obj not in self.store[DiscoveredJob]:
-                    self.store[DiscoveredJob].append(obj)
-                elif isinstance(obj, JobSourceRecord) and obj not in self.store[JobSourceRecord]:
-                    self.store[JobSourceRecord].append(obj)
-                elif isinstance(obj, JobStatusHistory) and obj not in self.store[JobStatusHistory]:
-                    self.store[JobStatusHistory].append(obj)
-                elif isinstance(obj, JobExtractionResult) and obj not in self.store[JobExtractionResult]:
-                    self.store[JobExtractionResult].append(obj)
-                elif isinstance(obj, JobRequirement) and obj not in self.store[JobRequirement]:
-                    self.store[JobRequirement].append(obj)
-                elif isinstance(obj, MLModel) and obj not in self.store[MLModel]:
-                    self.store[MLModel].append(obj)
-                elif isinstance(obj, MLModelVersion) and obj not in self.store[MLModelVersion]:
-                    self.store[MLModelVersion].append(obj)
-                elif isinstance(obj, MLTrainingRun) and obj not in self.store[MLTrainingRun]:
-                    self.store[MLTrainingRun].append(obj)
-                elif isinstance(obj, ModelVersion) and obj not in self.store[ModelVersion]:
-                    self.store[ModelVersion].append(obj)
-                elif isinstance(obj, EligibilityResult) and obj not in self.store[EligibilityResult]:
-                    self.store[EligibilityResult].append(obj)
+                if isinstance(
+                    obj,
+                    (
+                        DiscoveredJob,
+                        JobSourceRecord,
+                        JobStatusHistory,
+                        JobExtractionResult,
+                        JobRequirement,
+                        MLModel,
+                        MLModelVersion,
+                        MLTrainingRun,
+                        ModelVersion,
+                        EligibilityResult,
+                        KnowledgeDocument,
+                        KnowledgeChunk,
+                        ApplicationQuestion,
+                        GeneratedAnswer,
+                        AnswerSource,
+                        AnswerApproval,
+                    ),
+                ):
+                    cls = type(obj)
+                    if obj not in self.store[cls]:
+                        self.store[cls].append(obj)
 
     def commit(self) -> None:
         with self._data_lock:
@@ -390,6 +429,8 @@ class InMemorySession:
                 self._sync_extraction_relations(ext)
             for mlm in self.store[MLModel]:
                 self._sync_ml_model_relations(mlm)
+            for ans in self.store[GeneratedAnswer]:
+                self._sync_generated_answer_relations(ans)
 
             self._pending.clear()
 
@@ -484,6 +525,9 @@ class InMemorySession:
         elif entity is MLModel:
             for mlm in matched:
                 self._sync_ml_model_relations(mlm)
+        elif entity is GeneratedAnswer:
+            for ans in matched:
+                self._sync_generated_answer_relations(ans)
         return matched
 
     def scalars(self, statement: Any) -> list[Any]:
@@ -538,6 +582,12 @@ def db_store() -> dict[type[Any], list[Any]]:
         JobSuitabilityPrediction: [],
         ResumeRecommendation: [],
         RecommendationFeedback: [],
+        KnowledgeDocument: [],
+        KnowledgeChunk: [],
+        ApplicationQuestion: [],
+        GeneratedAnswer: [],
+        AnswerSource: [],
+        AnswerApproval: [],
     }
 
 

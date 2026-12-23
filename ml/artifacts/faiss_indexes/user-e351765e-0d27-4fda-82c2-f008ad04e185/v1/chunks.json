@@ -1,0 +1,95 @@
+[
+  {
+    "chunk_id": "3a39b55f-454d-4342-a1e5-128f7ce06a3d",
+    "document_id": "ec742d69-e3c9-42cf-b89d-495746080483",
+    "source_type": "profile",
+    "source_ref_id": "792d060b-0913-4338-bd84-b591f6d2d253",
+    "title": "Verified Profile — Alice Verified",
+    "content": "Candidate Name: Alice Verified Headline: Python Engineer University / Degree: IIT Test - B.Tech - Computer Science Graduation Year: 2026 Summary: Verified developer experienced in Python and production APIs. Work Authorization: Authorized to work in India; Requires Sponsorship: False",
+    "metadata": {
+      "verified": true
+    }
+  },
+  {
+    "chunk_id": "98d385bc-a079-4d19-b7b4-cf411bd2e073",
+    "document_id": "8641f5d8-58bd-416c-98f3-225fa505fef3",
+    "source_type": "achievement",
+    "source_ref_id": "792d060b-0913-4338-bd84-b591f6d2d253",
+    "title": "Verified Candidate Achievements",
+    "content": "Verified achievements: - Won National AI Hackathon 2025",
+    "metadata": {
+      "count": 1
+    }
+  },
+  {
+    "chunk_id": "cbcf9f69-1eab-4de4-aaf8-eb5013fd1022",
+    "document_id": "28e7d890-fe39-4217-8183-02c81fe75f00",
+    "source_type": "skill",
+    "source_ref_id": "0bb1eb6a-da02-4c1a-9b13-00b599de76ba",
+    "title": "Verified Technical Skills",
+    "content": "Verified technical skills and tools: Python (language)",
+    "metadata": {
+      "skill_count": 1
+    }
+  },
+  {
+    "chunk_id": "8e013900-579b-44fa-ae3a-b9ecd1b86ad1",
+    "document_id": "88e25381-54bf-4ea4-8c1f-159741244218",
+    "source_type": "education",
+    "source_ref_id": "8975ca2a-a65d-407e-bc87-135392ae1462",
+    "title": "Verified Education — IIT Test",
+    "content": "Institution: IIT Test. Degree: B.Tech, Branch: Computer Science. Graduation Year: 2026. CGPA: N/A.",
+    "metadata": {
+      "graduation_year": 2026
+    }
+  },
+  {
+    "chunk_id": "8e609f40-b600-4607-80db-c0050090edf9",
+    "document_id": "2b6c03b5-bd14-418d-b050-09c5b5c7a417",
+    "source_type": "project",
+    "source_ref_id": "47b18656-b099-4fc4-a942-5f87e5578785",
+    "title": "Verified Project — Autonomous Job Parser",
+    "content": "Project: Autonomous Job Parser. Tech Stack: Python, PostgreSQL. Description: Parsed job descriptions using Python, spaCy, and FastAPI.",
+    "metadata": {
+      "tech_stack": [
+        "Python",
+        "PostgreSQL"
+      ]
+    }
+  },
+  {
+    "chunk_id": "c16dc09a-48df-499e-8a61-35c464cb50e5",
+    "document_id": "e4934427-ae15-4bfd-9b3e-37d8f5ffaa0b",
+    "source_type": "experience",
+    "source_ref_id": "741f0418-5f8b-48e7-8b49-327b8bf261ab",
+    "title": "Verified Internship — Software Intern at TechCorp",
+    "content": "Internship: Software Intern at TechCorp. Period: ? to ?. Details: Built backend automation services with Python.",
+    "metadata": {
+      "is_internship": true,
+      "company": "TechCorp"
+    }
+  },
+  {
+    "chunk_id": "53b6fb98-c8bc-4658-a017-1f63f47d6982",
+    "document_id": "b88b5b57-8b34-4f03-90eb-669b1b34b27a",
+    "source_type": "certification",
+    "source_ref_id": "794f67fc-d5da-44bc-81ba-1a3d0abec947",
+    "title": "Verified Certification — Python Developer Certificate",
+    "content": "Certification: Python Developer Certificate issued by VerifiedOrg.",
+    "metadata": {
+      "issuer": "VerifiedOrg"
+    }
+  },
+  {
+    "chunk_id": "f0324681-19a0-40b0-ae4d-272b0a92fd4d",
+    "document_id": "e2e9a87c-cc37-4fab-b894-4d26e7b509d0",
+    "source_type": "resume",
+    "source_ref_id": "8a4d0ad4-116e-40d8-b02e-13946a5b490d",
+    "title": "Verified Resume Slot 1 — Python Resume",
+    "content": "Alice Verified verified resume highlighting Python, Autonomous Job Parser, and TechCorp internship.",
+    "metadata": {
+      "slot_number": 1,
+      "file_name": null
+    }
+  }
+]

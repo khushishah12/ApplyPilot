@@ -1,0 +1,95 @@
+[
+  {
+    "chunk_id": "cafb7b6f-85ac-436c-91a3-1e56e112e017",
+    "document_id": "20031a6b-a297-448d-8823-fea64a63c418",
+    "source_type": "profile",
+    "source_ref_id": "9193b6c2-ef4f-456c-8e8f-f41b2d3a6daa",
+    "title": "Verified Profile — Bob Isolated",
+    "content": "Candidate Name: Bob Isolated Headline: Go Engineer University / Degree: IIT Test - B.Tech - Computer Science Graduation Year: 2026 Summary: Verified developer experienced in Go and production APIs. Work Authorization: Authorized to work in India; Requires Sponsorship: False",
+    "metadata": {
+      "verified": true
+    }
+  },
+  {
+    "chunk_id": "11a08008-a676-4a7c-a282-ff9e622694b1",
+    "document_id": "d290e902-22f0-4ed0-9e56-7ecd5329679b",
+    "source_type": "achievement",
+    "source_ref_id": "9193b6c2-ef4f-456c-8e8f-f41b2d3a6daa",
+    "title": "Verified Candidate Achievements",
+    "content": "Verified achievements: - Won National AI Hackathon 2025",
+    "metadata": {
+      "count": 1
+    }
+  },
+  {
+    "chunk_id": "f1518484-2d70-4468-8043-c155e1b75a12",
+    "document_id": "52f00705-173a-4e17-9494-33eb16f73d2d",
+    "source_type": "skill",
+    "source_ref_id": "1616272a-bb48-41ba-a29a-037051512f51",
+    "title": "Verified Technical Skills",
+    "content": "Verified technical skills and tools: Go (language)",
+    "metadata": {
+      "skill_count": 1
+    }
+  },
+  {
+    "chunk_id": "e23367a2-fdd1-499c-8b7f-1dc6a38b1bad",
+    "document_id": "e20c5817-1e8c-4d9e-a2bb-dc7c45e5f093",
+    "source_type": "education",
+    "source_ref_id": "67fe4b3a-d316-4cce-9e16-a320cd69c153",
+    "title": "Verified Education — IIT Test",
+    "content": "Institution: IIT Test. Degree: B.Tech, Branch: Computer Science. Graduation Year: 2026. CGPA: N/A.",
+    "metadata": {
+      "graduation_year": 2026
+    }
+  },
+  {
+    "chunk_id": "0035f009-7c40-4916-88cb-3e00e73df750",
+    "document_id": "24645bb5-71f6-4c51-ad00-a173530e068e",
+    "source_type": "project",
+    "source_ref_id": "40443473-699c-440a-8367-e7b5aa9eb2ab",
+    "title": "Verified Project — SECRET_BOB_GO_COMPILER",
+    "content": "Project: SECRET_BOB_GO_COMPILER. Tech Stack: Go, PostgreSQL. Description: Implemented distributed Raft consensus in Go.",
+    "metadata": {
+      "tech_stack": [
+        "Go",
+        "PostgreSQL"
+      ]
+    }
+  },
+  {
+    "chunk_id": "d2e4f1bd-cbab-4796-a3fb-969b8aab3405",
+    "document_id": "00667a44-4f75-46ae-a1b7-db4f99d096b1",
+    "source_type": "experience",
+    "source_ref_id": "64e8fa2a-e7d4-4a1d-aaad-7a7cf61322bb",
+    "title": "Verified Internship — Software Intern at TechCorp",
+    "content": "Internship: Software Intern at TechCorp. Period: ? to ?. Details: Built backend automation services with Go.",
+    "metadata": {
+      "is_internship": true,
+      "company": "TechCorp"
+    }
+  },
+  {
+    "chunk_id": "ae5ceb5a-bebe-4665-a05c-f5d92e52b644",
+    "document_id": "741ba1bd-b592-45ee-b135-77fc5fe34e80",
+    "source_type": "certification",
+    "source_ref_id": "4aaa7250-3ad3-4ad9-88d2-720d86f69b96",
+    "title": "Verified Certification — SECRET_BOB_CERTIFICATION",
+    "content": "Certification: SECRET_BOB_CERTIFICATION issued by VerifiedOrg.",
+    "metadata": {
+      "issuer": "VerifiedOrg"
+    }
+  },
+  {
+    "chunk_id": "b0695a29-b0cf-449b-8d95-382f6accee81",
+    "document_id": "bc780cd9-c2e2-4937-8bfc-f8f1931ca92e",
+    "source_type": "resume",
+    "source_ref_id": "1ba4e998-c9fa-4b83-b688-1d9e3152a918",
+    "title": "Verified Resume Slot 1 — Go Resume",
+    "content": "Bob Isolated verified resume highlighting Go, SECRET_BOB_GO_COMPILER, and TechCorp internship.",
+    "metadata": {
+      "slot_number": 1,
+      "file_name": null
+    }
+  }
+]

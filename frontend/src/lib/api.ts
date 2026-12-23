@@ -8,11 +8,13 @@ import type {
   ExperienceItem,
   ExtractedJsonShape,
   ExtractedResumeData,
+  GeneratedAnswerItem,
   HealthStatus,
   JobListResponse,
   JobRecommendationResponse,
   JobScanRunItem,
   JobSourceItem,
+  KnowledgeBaseStatus,
   ManualScanResponse,
   ProjectItem,
   RankThreeResumesResponse,
@@ -528,6 +530,43 @@ export const api = {
   ) =>
     apiRequest<RecommendationFeedbackResponse>(`/recommendations/jobs/${jobId}/feedback`, {
       method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  // Phase 7 RAG Application Assistant
+  getKnowledgeBaseStatus: () =>
+    apiRequest<KnowledgeBaseStatus>("/assistant/knowledge-base"),
+
+  rebuildKnowledgeBase: () =>
+    apiRequest<KnowledgeBaseStatus>("/assistant/knowledge-base/rebuild", {
+      method: "POST",
+    }),
+
+  askApplicationQuestion: (payload: {
+    question_text: string;
+    discovered_job_id?: string | null;
+    top_k?: number;
+    use_gemini?: boolean;
+  }) =>
+    apiRequest<GeneratedAnswerItem>("/assistant/ask", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  listGeneratedAnswers: (limit = 50) =>
+    apiRequest<GeneratedAnswerItem[]>(`/assistant/answers?limit=${limit}`),
+
+  reviewGeneratedAnswer: (
+    answerId: string,
+    payload: {
+      decision: "APPROVED" | "REJECTED" | "EDITED";
+      edited_answer_text?: string | null;
+      reviewer_note?: string | null;
+      confirmed_sensitive?: boolean;
+    }
+  ) =>
+    apiRequest<GeneratedAnswerItem>(`/assistant/answers/${answerId}`, {
+      method: "PATCH",
       body: JSON.stringify(payload),
     }),
 };

@@ -1,6 +1,9 @@
 """FastAPI application entrypoint with Neon PostgreSQL lifecycle and CORS."""
 
 from contextlib import asynccontextmanager
+import os
+
+os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware

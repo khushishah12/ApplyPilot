@@ -530,3 +530,69 @@ export interface RecommendationFeedbackResponse {
   verification_status: string;
   created_at: string;
 }
+
+export interface KnowledgeDocumentItem {
+  id: string;
+  namespace: string;
+  source_type: string;
+  source_ref_id: string | null;
+  title: string;
+  r2_object_key: string | null;
+  content_sha256: string;
+  is_verified: boolean;
+  index_version: number;
+  chunk_count: number;
+  created_at: string;
+}
+
+export interface KnowledgeBaseStatus {
+  namespace: string;
+  active_index_version: number;
+  total_documents: number;
+  total_chunks: number;
+  faiss_artifact_uri: string | null;
+  embedding_model: string | null;
+  documents: KnowledgeDocumentItem[];
+}
+
+export interface AnswerSourceItem {
+  id: string;
+  knowledge_document_id: string | null;
+  knowledge_chunk_id: string | null;
+  source_type: string;
+  source_title: string;
+  source_snippet: string;
+  similarity_score: number;
+  rank_order: number;
+}
+
+export interface AnswerApprovalItem {
+  id: string;
+  decision: "APPROVED" | "REJECTED" | "EDITED";
+  edited_text: string | null;
+  reviewer_note: string | null;
+  confirmed_sensitive: boolean;
+  decided_at: string;
+}
+
+export interface GeneratedAnswerItem {
+  id: string;
+  question_id: string;
+  discovered_job_id: string | null;
+  question_text: string;
+  question_category: string;
+  namespace: string;
+  answer_text: string;
+  edited_answer_text: string | null;
+  final_answer_text: string;
+  approval_status: string;
+  needs_user_input: boolean;
+  missing_info_prompt: string | null;
+  requires_confirmation: boolean;
+  confirmation_reason: string | null;
+  model_identifier: string;
+  generation_timestamp: string;
+  user_edited_at: string | null;
+  sources: AnswerSourceItem[];
+  approvals: AnswerApprovalItem[];
+}

@@ -115,6 +115,11 @@ class Settings(BaseSettings):
         default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"]
     )
 
+    # Gemini API & RAG Assistant (Phase 7)
+    GEMINI_API_KEY: str | None = Field(default=None)
+    GEMINI_MODEL: str = Field(default="gemini-2.5-flash")
+    RAG_MIN_SIMILARITY_THRESHOLD: float = Field(default=0.22, ge=0.0, le=1.0)
+
     @field_validator("DATABASE_URL")
     @classmethod
     def validate_database_url(cls, value: str) -> str:

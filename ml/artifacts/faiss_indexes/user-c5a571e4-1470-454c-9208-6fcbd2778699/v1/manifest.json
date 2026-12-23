@@ -1,0 +1,9 @@
+{
+  "namespace": "user-c5a571e4-1470-454c-9208-6fcbd2778699",
+  "user_id": "c5a571e4-1470-454c-9208-6fcbd2778699",
+  "index_version": 1,
+  "embedding_model": "bi-encoder-finetuned-v1",
+  "embedding_dim": 384,
+  "chunk_count": 8,
+  "created_at": "2026-12-23T08:06:54.779425+00:00"
+}

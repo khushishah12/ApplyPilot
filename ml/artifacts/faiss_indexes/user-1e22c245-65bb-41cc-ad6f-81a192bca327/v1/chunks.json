@@ -1,0 +1,95 @@
+[
+  {
+    "chunk_id": "07f7cbea-b16e-4607-a532-cceecb11944f",
+    "document_id": "0aed6b38-7bc0-4ac0-bb68-9dfe4eb1d0da",
+    "source_type": "profile",
+    "source_ref_id": "4c4e43c3-a270-459a-82ef-2ec05bb5770d",
+    "title": "Verified Profile — Carol Candidate",
+    "content": "Candidate Name: Carol Candidate Headline: Python Engineer University / Degree: IIT Test - B.Tech - Computer Science Graduation Year: 2026 Summary: Verified developer experienced in Python and production APIs. Work Authorization: Authorized to work in India; Requires Sponsorship: False",
+    "metadata": {
+      "verified": true
+    }
+  },
+  {
+    "chunk_id": "7492237e-fe0d-4cf2-a9d3-ec5c656b4365",
+    "document_id": "8e0f2b73-42da-47f2-9447-7557224f168d",
+    "source_type": "achievement",
+    "source_ref_id": "4c4e43c3-a270-459a-82ef-2ec05bb5770d",
+    "title": "Verified Candidate Achievements",
+    "content": "Verified achievements: - Won National AI Hackathon 2025",
+    "metadata": {
+      "count": 1
+    }
+  },
+  {
+    "chunk_id": "5693a330-ddd3-4192-8e8d-900e855aa40c",
+    "document_id": "c48fb0d1-b87d-482b-aef0-b980dcf2be4b",
+    "source_type": "skill",
+    "source_ref_id": "cf866441-b9b0-47a0-ab68-fec0fe453abf",
+    "title": "Verified Technical Skills",
+    "content": "Verified technical skills and tools: Python (language)",
+    "metadata": {
+      "skill_count": 1
+    }
+  },
+  {
+    "chunk_id": "560801d4-7009-41e8-9b2e-e9cf2a51311c",
+    "document_id": "a33807d1-eb4c-48b5-82fa-20467cb746d1",
+    "source_type": "education",
+    "source_ref_id": "e6d73173-3f3e-462d-a27c-b3e77d00268f",
+    "title": "Verified Education — IIT Test",
+    "content": "Institution: IIT Test. Degree: B.Tech, Branch: Computer Science. Graduation Year: 2026. CGPA: N/A.",
+    "metadata": {
+      "graduation_year": 2026
+    }
+  },
+  {
+    "chunk_id": "5142312e-a5e1-479b-9b3f-e5fee9281d44",
+    "document_id": "28aad390-7f0b-4aba-b9c6-3f79fa07748f",
+    "source_type": "project",
+    "source_ref_id": "caed1451-4345-40f3-bcec-0e8e47bf4344",
+    "title": "Verified Project — Semantic Resume Matcher",
+    "content": "Project: Semantic Resume Matcher. Tech Stack: Python, PostgreSQL. Description: Built Sentence-Transformer and FAISS matcher in Python.",
+    "metadata": {
+      "tech_stack": [
+        "Python",
+        "PostgreSQL"
+      ]
+    }
+  },
+  {
+    "chunk_id": "c646e3ae-4966-44d5-8f26-ecc83aa3297c",
+    "document_id": "65210926-7563-4f6a-bb90-b91f09297606",
+    "source_type": "experience",
+    "source_ref_id": "62b97825-dc97-4d83-b2f5-28e57c729bc2",
+    "title": "Verified Internship — Software Intern at TechCorp",
+    "content": "Internship: Software Intern at TechCorp. Period: ? to ?. Details: Built backend automation services with Python.",
+    "metadata": {
+      "is_internship": true,
+      "company": "TechCorp"
+    }
+  },
+  {
+    "chunk_id": "04a66fcb-6484-4286-9aab-44fd5dc64f7f",
+    "document_id": "f2f2eb14-ebfd-4e08-8bce-09fc3074c28a",
+    "source_type": "certification",
+    "source_ref_id": "dba51e0d-50dd-443e-9109-3d5ec136c348",
+    "title": "Verified Certification — Deep Learning Specialization",
+    "content": "Certification: Deep Learning Specialization issued by VerifiedOrg.",
+    "metadata": {
+      "issuer": "VerifiedOrg"
+    }
+  },
+  {
+    "chunk_id": "58cdd1a7-2598-4baa-9971-7269cad438a9",
+    "document_id": "e7e7b67c-bef7-4d05-aeb7-532cdcfb9fa4",
+    "source_type": "resume",
+    "source_ref_id": "e2565d17-aacf-4562-9b99-a0f4d15a6fde",
+    "title": "Verified Resume Slot 1 — Python Resume",
+    "content": "Carol Candidate verified resume highlighting Python, Semantic Resume Matcher, and TechCorp internship.",
+    "metadata": {
+      "slot_number": 1,
+      "file_name": null
+    }
+  }
+]
