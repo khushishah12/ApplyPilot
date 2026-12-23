@@ -15,7 +15,10 @@ import {
   Radar,
   RefreshCw,
   Search,
+  ShieldAlert,
   Sparkles,
+  ThumbsDown,
+  ThumbsUp,
   X,
 } from "lucide-react";
 
@@ -35,6 +38,7 @@ import { api, ApiError } from "@/lib/api";
 import type {
   DiscoveredJob,
   JobListResponse,
+  JobRecommendationResponse,
   JobScanRunItem,
   JobSourceItem,
   RankThreeResumesResponse,
@@ -83,6 +87,11 @@ export default function JobDiscoveryPage() {
   const [loadingStructured, setLoadingStructured] = useState(false);
   const [resumeRankings, setResumeRankings] = useState<RankThreeResumesResponse | null>(null);
   const [rankingResumes, setRankingResumes] = useState(false);
+  const [recommendation, setRecommendation] = useState<JobRecommendationResponse | null>(null);
+  const [recommending, setRecommending] = useState(false);
+  const [feedbackResumeId, setFeedbackResumeId] = useState<string>("");
+  const [feedbackComment, setFeedbackComment] = useState<string>("");
+  const [feedbackSavedMsg, setFeedbackSavedMsg] = useState<string | null>(null);
 
   // Filters & sorting
   const [search, setSearch] = useState("");
@@ -167,6 +176,10 @@ export default function JobDiscoveryPage() {
 
   useEffect(() => {
     setResumeRankings(null);
+    setRecommendation(null);
+    setFeedbackResumeId("");
+    setFeedbackComment("");
+    setFeedbackSavedMsg(null);
     if (!selectedJob) {
       setStructuredJob(null);
       return;
@@ -199,6 +212,39 @@ export default function JobDiscoveryPage() {
       setError(err instanceof ApiError ? err.detail : "Failed to rank resumes for job.");
     } finally {
       setRankingResumes(false);
+    }
+  }
+
+  async function handleRecommendResume(job: DiscoveredJob) {
+    setRecommending(true);
+    setError(null);
+    setFeedbackSavedMsg(null);
+    try {
+      const res = await api.recommendResumeForJob(job.id);
+      setRecommendation(res);
+      if (res.recommended_resume_id) {
+        setFeedbackResumeId(res.recommended_resume_id);
+      }
+    } catch (err) {
+      setError(err instanceof ApiError ? err.detail : "Failed to compute ML recommendation.");
+    } finally {
+      setRecommending(false);
+    }
+  }
+
+  async function handleSubmitFeedback(job: DiscoveredJob, isUseful: boolean) {
+    setError(null);
+    try {
+      const res = await api.submitRecommendationFeedback(job.id, {
+        is_useful: isUseful,
+        selected_resume_id: feedbackResumeId || null,
+        feedback_comment: feedbackComment.trim() || null,
+      });
+      setFeedbackSavedMsg(
+        `Saved ${res.is_useful ? "positive" : "correction"} feedback (${res.verification_status} for human review).`
+      );
+    } catch (err) {
+      setError(err instanceof ApiError ? err.detail : "Failed to submit feedback.");
     }
   }
 
@@ -665,6 +711,15 @@ export default function JobDiscoveryPage() {
                         <div className="flex flex-wrap gap-2">
                           <Button
                             size="sm"
+                            variant="default"
+                            disabled={recommending}
+                            onClick={() => void handleRecommendResume(selectedJob)}
+                          >
+                            <Sparkles className="h-3.5 w-3.5" />
+                            {recommending ? "Evaluating fit..." : "Recommend Best Resume"}
+                          </Button>
+                          <Button
+                            size="sm"
                             variant="secondary"
                             disabled={rankingResumes}
                             onClick={() => void handleRankMyResumes(selectedJob)}
@@ -672,7 +727,7 @@ export default function JobDiscoveryPage() {
                             <Sparkles className="h-3.5 w-3.5" />
                             {rankingResumes ? "Scoring 3 resumes..." : "Rank My 3 Resumes"}
                           </Button>
-                          <Button size="sm" className="flex-1" asChild>
+                          <Button size="sm" variant="outline" className="flex-1" asChild>
                             <a
                               href={selectedJob.direct_apply_url || selectedJob.original_job_url}
                               target="_blank"
@@ -690,6 +745,168 @@ export default function JobDiscoveryPage() {
                             Dismiss
                           </Button>
                         </div>
+
+                        {recommendation && (
+                          <div className="space-y-3 rounded-lg border bg-white p-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="font-semibold text-slate-900">
+                                ML Suitability & Eligibility Recommendation
+                              </span>
+                              <div className="flex flex-wrap gap-1.5">
+                                <Badge
+                                  variant={
+                                    recommendation.eligibility_status === "ELIGIBLE"
+                                      ? "success"
+                                      : recommendation.eligibility_status === "INELIGIBLE"
+                                      ? "destructive"
+                                      : "warning"
+                                  }
+                                >
+                                  {recommendation.eligibility_status}
+                                </Badge>
+                                <Badge variant="outline">
+                                  {recommendation.suitability_label} (
+                                  {Math.round(recommendation.calibrated_probability * 100)}% conf)
+                                </Badge>
+                              </div>
+                            </div>
+
+                            {recommendation.recommendation_status === "INELIGIBLE_ALL" ? (
+                              <Alert variant="destructive">
+                                <ShieldAlert className="h-4 w-4" />
+                                <AlertDescription>{recommendation.explanation_summary}</AlertDescription>
+                              </Alert>
+                            ) : (
+                              <div className="rounded-md bg-emerald-50/70 p-2.5 text-xs text-slate-800">
+                                <p className="font-semibold text-emerald-900">
+                                  Recommended: Slot {recommendation.recommended_slot_number} —{" "}
+                                  {recommendation.recommended_resume_title} ({recommendation.suitability_score_pct}%)
+                                </p>
+                                <p className="mt-1 text-slate-700">{recommendation.explanation_summary}</p>
+                              </div>
+                            )}
+
+                            {recommendation.missing_skills.length > 0 && (
+                              <div className="space-y-1">
+                                <p className="text-[11px] font-medium text-slate-700">Missing Required Skills</p>
+                                <div className="flex flex-wrap gap-1">
+                                  {recommendation.missing_skills.map((sk) => (
+                                    <Badge key={sk} variant="destructive" className="text-[10px]">
+                                      {sk}
+                                    </Badge>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {(recommendation.strengths.length > 0 || recommendation.weaknesses.length > 0) && (
+                              <div className="grid gap-2 text-[11px] sm:grid-cols-2">
+                                <div className="space-y-1 rounded border p-2">
+                                  <p className="font-semibold text-emerald-800">Strengths</p>
+                                  {recommendation.strengths.map((s, idx) => (
+                                    <p key={idx} className="text-slate-600">
+                                      • {s}
+                                    </p>
+                                  ))}
+                                </div>
+                                <div className="space-y-1 rounded border p-2">
+                                  <p className="font-semibold text-amber-800">Weaknesses / Gaps</p>
+                                  {recommendation.weaknesses.length === 0 ? (
+                                    <p className="text-slate-500">No major gaps detected.</p>
+                                  ) : (
+                                    recommendation.weaknesses.map((w, idx) => (
+                                      <p key={idx} className="text-slate-600">
+                                        • {w}
+                                      </p>
+                                    ))
+                                  )}
+                                </div>
+                              </div>
+                            )}
+
+                            {recommendation.evaluations.length > 0 && (
+                              <div className="space-y-1.5">
+                                <p className="text-[11px] font-medium text-slate-700">
+                                  All Active Resumes ({recommendation.model_version})
+                                </p>
+                                {recommendation.evaluations.map((ev) => (
+                                  <div
+                                    key={ev.resume_id}
+                                    className="flex flex-wrap items-center justify-between gap-2 rounded border bg-slate-50 px-2.5 py-1.5 text-[11px]"
+                                  >
+                                    <span>
+                                      #{ev.rank} Slot {ev.slot_number}: {ev.resume_title}
+                                    </span>
+                                    <div className="flex items-center gap-1.5">
+                                      <Badge
+                                        variant={
+                                          ev.eligibility.status === "ELIGIBLE"
+                                            ? "success"
+                                            : ev.eligibility.status === "INELIGIBLE"
+                                            ? "destructive"
+                                            : "warning"
+                                        }
+                                        className="text-[10px]"
+                                      >
+                                        {ev.eligibility.status}
+                                      </Badge>
+                                      <Badge variant="secondary" className="text-[10px]">
+                                        {ev.effective_label} • {ev.suitability_score_pct}%
+                                      </Badge>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+
+                            <div className="space-y-2 border-t pt-2.5">
+                              <p className="text-[11px] font-medium text-slate-700">
+                                Recommendation Feedback (stored unverified for offline evaluation)
+                              </p>
+                              <div className="flex flex-wrap gap-2">
+                                {recommendation.evaluations.length > 0 && (
+                                  <select
+                                    value={feedbackResumeId}
+                                    onChange={(e) => setFeedbackResumeId(e.target.value)}
+                                    className="h-8 rounded border border-input bg-transparent px-2 text-xs"
+                                  >
+                                    <option value="">Preferred resume (optional)</option>
+                                    {recommendation.evaluations.map((ev) => (
+                                      <option key={ev.resume_id} value={ev.resume_id}>
+                                        Slot {ev.slot_number}: {ev.resume_title}
+                                      </option>
+                                    ))}
+                                  </select>
+                                )}
+                                <Input
+                                  placeholder="Optional feedback note..."
+                                  value={feedbackComment}
+                                  onChange={(e) => setFeedbackComment(e.target.value)}
+                                  className="h-8 flex-1 text-xs"
+                                />
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => void handleSubmitFeedback(selectedJob, true)}
+                                >
+                                  <ThumbsUp className="h-3.5 w-3.5" />
+                                  Useful
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => void handleSubmitFeedback(selectedJob, false)}
+                                >
+                                  <ThumbsDown className="h-3.5 w-3.5" />
+                                  Irrelevant
+                                </Button>
+                              </div>
+                              {feedbackSavedMsg && (
+                                <p className="text-[11px] text-emerald-700">{feedbackSavedMsg}</p>
+                              )}
+                            </div>
+                          </div>
+                        )}
 
                         {resumeRankings && (
                           <div className="space-y-2 rounded-lg border bg-slate-50 p-3">

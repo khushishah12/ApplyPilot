@@ -12,19 +12,20 @@ import pytest
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.sql.elements import BinaryExpression, BooleanClauseList
 
-os.environ.setdefault(
-    "DATABASE_URL",
-    "postgresql+psycopg://test_user:test_pass@ep-test-pooler.us-east-2.aws.neon.tech/neondb?sslmode=require",
-)
-os.environ.setdefault(
-    "DATABASE_URL_DIRECT",
-    "postgresql+psycopg://test_user:test_pass@ep-test.us-east-2.aws.neon.tech/neondb?sslmode=require",
-)
-os.environ.setdefault(
-    "JWT_SECRET_KEY",
-    "test-only-jwt-secret-key-at-least-64-characters-long-0123456789abcdef",
-)
-os.environ.setdefault("ENVIRONMENT", "test")
+if os.getenv("RUN_LIVE_NEON_TESTS") != "1":
+    os.environ.setdefault(
+        "DATABASE_URL",
+        "postgresql+psycopg://test_user:test_pass@ep-test-pooler.us-east-2.aws.neon.tech/neondb?sslmode=require",
+    )
+    os.environ.setdefault(
+        "DATABASE_URL_DIRECT",
+        "postgresql+psycopg://test_user:test_pass@ep-test.us-east-2.aws.neon.tech/neondb?sslmode=require",
+    )
+    os.environ.setdefault(
+        "JWT_SECRET_KEY",
+        "test-only-jwt-secret-key-at-least-64-characters-long-0123456789abcdef",
+    )
+    os.environ.setdefault("ENVIRONMENT", "test")
 
 from app.core.config import get_settings
 from app.core.database import get_db
@@ -50,6 +51,14 @@ from app.models.ml_models import (
     MLModelVersion,
     MLTrainingRun,
     ResumeJobMatchScore,
+)
+from app.models.ml_recommendation import (
+    EligibilityResult,
+    JobSuitabilityPrediction,
+    ModelVersion,
+    RecommendationFeedback,
+    ResumeJobScore,
+    ResumeRecommendation,
 )
 from app.models.preference import ApplicationPreference
 from app.models.profile import UserProfile
@@ -307,6 +316,10 @@ class InMemorySession:
                     self.store[MLModelVersion].append(obj)
                 elif isinstance(obj, MLTrainingRun) and obj not in self.store[MLTrainingRun]:
                     self.store[MLTrainingRun].append(obj)
+                elif isinstance(obj, ModelVersion) and obj not in self.store[ModelVersion]:
+                    self.store[ModelVersion].append(obj)
+                elif isinstance(obj, EligibilityResult) and obj not in self.store[EligibilityResult]:
+                    self.store[EligibilityResult].append(obj)
 
     def commit(self) -> None:
         with self._data_lock:
@@ -519,6 +532,12 @@ def db_store() -> dict[type[Any], list[Any]]:
         MLEvaluationSummary: [],
         ResumeJobMatchScore: [],
         MLModelFeedback: [],
+        ModelVersion: [],
+        EligibilityResult: [],
+        ResumeJobScore: [],
+        JobSuitabilityPrediction: [],
+        ResumeRecommendation: [],
+        RecommendationFeedback: [],
     }
 
 

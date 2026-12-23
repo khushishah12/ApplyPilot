@@ -1,0 +1,183 @@
+{
+  "generated_at": "2026-12-22T06:28:14.167741+00:00",
+  "dataset_version": "2026.12.v1",
+  "feature_schema_version": "2026.12.phase6.v1",
+  "feature_names": [
+    "transformer_similarity",
+    "cross_encoder_score",
+    "required_skill_coverage",
+    "preferred_skill_coverage",
+    "project_relevance",
+    "experience_relevance",
+    "education_compatibility",
+    "graduation_year_compatibility",
+    "role_relevance",
+    "missing_required_count",
+    "missing_required_ratio"
+  ],
+  "split_counts": {
+    "train": 240,
+    "val": 120,
+    "test": 120
+  },
+  "selected_model_family": "pytorch_mlp",
+  "selected_model_version": "phase6-pytorch_mlp-v1",
+  "artifact_path": "D:\\projects\\ApplyPilot\\ml\\artifacts\\suitability_recommender_v1.pkl",
+  "mlflow_tracking_uri": "file:///D:/projects/ApplyPilot/ml/experiments/mlruns",
+  "mlflow_run_ids": {
+    "logistic_regression": "c5a1955919974c4ba23ebd73e40a0cc8",
+    "random_forest": "87634e9b2ee14f30beb8fba4f8c1d493",
+    "xgboost": "460bdc161d4b4c92a0afa491425e27f0",
+    "pytorch_mlp": "ef6cce9d6f21457a8383289f7f259ffa"
+  },
+  "validation_evaluations": [
+    {
+      "model_family": "logistic_regression",
+      "best_hyperparameters": {
+        "C": 1.0,
+        "class_weight": "balanced"
+      },
+      "split_name": "val",
+      "accuracy": 0.9583,
+      "macro_f1": 0.9651,
+      "weighted_f1": 0.9583,
+      "uncalibrated_log_loss": 0.2169,
+      "calibrated_log_loss": 0.2106,
+      "uncalibrated_brier": 0.0942,
+      "calibrated_brier": 0.0937,
+      "uncalibrated_ece": 0.105,
+      "calibrated_ece": 0.1033
+    },
+    {
+      "model_family": "random_forest",
+      "best_hyperparameters": {
+        "n_estimators": 100,
+        "max_depth": 6,
+        "class_weight": "balanced_subsample"
+      },
+      "split_name": "val",
+      "accuracy": 0.9917,
+      "macro_f1": 0.9942,
+      "weighted_f1": 0.9917,
+      "uncalibrated_log_loss": 0.1041,
+      "calibrated_log_loss": 0.0305,
+      "uncalibrated_brier": 0.0388,
+      "calibrated_brier": 0.0167,
+      "uncalibrated_ece": 0.0748,
+      "calibrated_ece": 0.0084
+    },
+    {
+      "model_family": "xgboost",
+      "best_hyperparameters": {
+        "n_estimators": 150,
+        "max_depth": 3,
+        "learning_rate": 0.05,
+        "sample_weight": "balanced"
+      },
+      "split_name": "val",
+      "accuracy": 0.9833,
+      "macro_f1": 0.9854,
+      "weighted_f1": 0.9834,
+      "uncalibrated_log_loss": 0.0725,
+      "calibrated_log_loss": 0.0644,
+      "uncalibrated_brier": 0.0294,
+      "calibrated_brier": 0.0259,
+      "uncalibrated_ece": 0.0314,
+      "calibrated_ece": 0.0328
+    },
+    {
+      "model_family": "pytorch_mlp",
+      "best_hyperparameters": {
+        "hidden_dim": 32,
+        "lr": 0.003,
+        "epochs": 90,
+        "class_weight": "inverse_frequency"
+      },
+      "split_name": "val",
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "weighted_f1": 1.0,
+      "uncalibrated_log_loss": 0.0083,
+      "calibrated_log_loss": 0.0081,
+      "uncalibrated_brier": 0.003,
+      "calibrated_brier": 0.0031,
+      "uncalibrated_ece": 0.0073,
+      "calibrated_ece": 0.0071
+    }
+  ],
+  "test_evaluations": [
+    {
+      "model_family": "logistic_regression",
+      "best_hyperparameters": {
+        "C": 1.0,
+        "class_weight": "balanced"
+      },
+      "split_name": "test",
+      "accuracy": 0.9583,
+      "macro_f1": 0.9651,
+      "weighted_f1": 0.9583,
+      "uncalibrated_log_loss": 0.2158,
+      "calibrated_log_loss": 0.2121,
+      "uncalibrated_brier": 0.0951,
+      "calibrated_brier": 0.0968,
+      "uncalibrated_ece": 0.1076,
+      "calibrated_ece": 0.1071
+    },
+    {
+      "model_family": "random_forest",
+      "best_hyperparameters": {
+        "n_estimators": 100,
+        "max_depth": 6,
+        "class_weight": "balanced_subsample"
+      },
+      "split_name": "test",
+      "accuracy": 0.9917,
+      "macro_f1": 0.9942,
+      "weighted_f1": 0.9917,
+      "uncalibrated_log_loss": 0.0989,
+      "calibrated_log_loss": 0.0311,
+      "uncalibrated_brier": 0.0364,
+      "calibrated_brier": 0.0175,
+      "uncalibrated_ece": 0.0702,
+      "calibrated_ece": 0.0086
+    },
+    {
+      "model_family": "xgboost",
+      "best_hyperparameters": {
+        "n_estimators": 150,
+        "max_depth": 3,
+        "learning_rate": 0.05,
+        "sample_weight": "balanced"
+      },
+      "split_name": "test",
+      "accuracy": 0.9833,
+      "macro_f1": 0.9853,
+      "weighted_f1": 0.9834,
+      "uncalibrated_log_loss": 0.0668,
+      "calibrated_log_loss": 0.0741,
+      "uncalibrated_brier": 0.0303,
+      "calibrated_brier": 0.0312,
+      "uncalibrated_ece": 0.0331,
+      "calibrated_ece": 0.0196
+    },
+    {
+      "model_family": "pytorch_mlp",
+      "best_hyperparameters": {
+        "hidden_dim": 32,
+        "lr": 0.003,
+        "epochs": 90,
+        "class_weight": "inverse_frequency"
+      },
+      "split_name": "test",
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "weighted_f1": 1.0,
+      "uncalibrated_log_loss": 0.0068,
+      "calibrated_log_loss": 0.0067,
+      "uncalibrated_brier": 0.0021,
+      "calibrated_brier": 0.0021,
+      "uncalibrated_ece": 0.0062,
+      "calibrated_ece": 0.006
+    }
+  ]
+}

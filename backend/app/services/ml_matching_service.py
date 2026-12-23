@@ -48,8 +48,17 @@ def build_resume_text_from_db(db: Session, resume: Resume, user_id: UUID) -> str
         for s in (extracted.get("skills") or [])
         if isinstance(s, dict)
     ]
-    all_skills = parsed_skills + [s.normalized_name for s in user_skills] + (profile.skills if profile else [])
-    raw_text = resume.extracted_data.raw_text if resume.extracted_data else None
+    scoped_user_skills = [
+        s.normalized_name for s in user_skills if s.source_resume_id in (None, resume.id)
+    ]
+    all_skills = list(dict.fromkeys(s for s in (parsed_skills + scoped_user_skills) if s))
+    if not all_skills and profile and profile.skills:
+        all_skills = list(profile.skills)
+    raw_text = (
+        resume.extracted_data.raw_text
+        if resume.extracted_data
+        else str(extracted.get("raw_text") or "") or None
+    )
 
     return format_resume_for_matching(
         title=resume.title,

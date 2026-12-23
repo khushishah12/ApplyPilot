@@ -10,11 +10,13 @@ import type {
   ExtractedResumeData,
   HealthStatus,
   JobListResponse,
+  JobRecommendationResponse,
   JobScanRunItem,
   JobSourceItem,
   ManualScanResponse,
   ProjectItem,
   RankThreeResumesResponse,
+  RecommendationFeedbackResponse,
   ResumeItem,
   ResumePortfolio,
   StructuredJobData,
@@ -507,5 +509,25 @@ export const api = {
     apiRequest<RankThreeResumesResponse>(`/ml/rank-resumes/${jobId}`, {
       method: "POST",
       body: JSON.stringify({ use_reranker: useReranker }),
+    }),
+
+  // Phase 6 ML Recommendations, Eligibility & Feedback
+  recommendResumeForJob: (jobId: string) =>
+    apiRequest<JobRecommendationResponse>(`/recommendations/jobs/${jobId}`, {
+      method: "POST",
+    }),
+
+  submitRecommendationFeedback: (
+    jobId: string,
+    payload: {
+      is_useful: boolean;
+      selected_resume_id?: string | null;
+      corrected_suitability_label?: number | null;
+      feedback_comment?: string | null;
+    }
+  ) =>
+    apiRequest<RecommendationFeedbackResponse>(`/recommendations/jobs/${jobId}/feedback`, {
+      method: "POST",
+      body: JSON.stringify(payload),
     }),
 };

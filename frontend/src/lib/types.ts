@@ -457,3 +457,76 @@ export interface RankThreeResumesResponse {
   best_score_pct: number | null;
   rankings: RankedResumeMatch[];
 }
+
+export interface EligibilityRuleCheck {
+  criterion: string;
+  status: "PASS" | "FAIL" | "UNKNOWN";
+  required_value: string;
+  candidate_value: string;
+  reason: string;
+}
+
+export interface EligibilitySummary {
+  status: "ELIGIBLE" | "INELIGIBLE" | "UNKNOWN";
+  passed_rules: string[];
+  failed_rules: string[];
+  unknown_rules: string[];
+  checks: EligibilityRuleCheck[];
+}
+
+export interface ResumeSuitabilityItem {
+  resume_id: string;
+  slot_number: number;
+  resume_title: string;
+  rank: number;
+  predicted_class: number;
+  predicted_label: string;
+  effective_label: string;
+  is_overridden_by_eligibility: boolean;
+  eligibility: EligibilitySummary;
+  calibrated_probabilities: Record<string, number>;
+  confidence_score: number;
+  suitability_score_pct: number;
+  features: Record<string, number>;
+  matched_required_skills: string[];
+  missing_required_skills: string[];
+  matched_preferred_skills: string[];
+  strengths: string[];
+  weaknesses: string[];
+  model_version: string;
+}
+
+export interface JobRecommendationResponse {
+  recommendation_id: string;
+  discovered_job_id: string;
+  job_title: string;
+  company_name: string;
+  recommended_resume_id: string | null;
+  recommended_slot_number: number | null;
+  recommended_resume_title: string | null;
+  recommendation_status: "RECOMMENDED" | "ELIGIBLE_REVIEW_UNKNOWN" | "INELIGIBLE_ALL";
+  eligibility_status: "ELIGIBLE" | "INELIGIBLE" | "UNKNOWN";
+  suitability_label: string;
+  suitability_score_pct: number;
+  calibrated_probability: number;
+  explanation_summary: string;
+  strengths: string[];
+  weaknesses: string[];
+  missing_skills: string[];
+  model_version_id: string;
+  model_version: string;
+  calibration_method: string;
+  recommended_at: string;
+  evaluations: ResumeSuitabilityItem[];
+}
+
+export interface RecommendationFeedbackResponse {
+  id: string;
+  is_useful: boolean;
+  selected_resume_id: string | null;
+  corrected_suitability_label: number | null;
+  feedback_comment: string | null;
+  is_verified: boolean;
+  verification_status: string;
+  created_at: string;
+}

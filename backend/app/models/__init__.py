@@ -24,6 +24,14 @@ from app.models.ml_models import (
     MLTrainingRun,
     ResumeJobMatchScore,
 )
+from app.models.ml_recommendation import (
+    EligibilityResult,
+    JobSuitabilityPrediction,
+    ModelVersion,
+    RecommendationFeedback,
+    ResumeJobScore,
+    ResumeRecommendation,
+)
 from app.models.preference import ApplicationPreference
 from app.models.profile import UserProfile
 from app.models.project import Project
@@ -66,4 +74,10 @@ __all__ = [
     "MLEvaluationSummary",
     "ResumeJobMatchScore",
     "MLModelFeedback",
+    "ModelVersion",
+    "EligibilityResult",
+    "ResumeJobScore",
+    "JobSuitabilityPrediction",
+    "ResumeRecommendation",
+    "RecommendationFeedback",
 ]
