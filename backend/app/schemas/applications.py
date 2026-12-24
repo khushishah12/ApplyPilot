@@ -23,6 +23,7 @@ class ApplicationScreenshotResponse(BaseModel):
 
     id: UUID
     stage: str
+    r2_object_key: str | None = None
     file_path: str
     page_url: str
     captured_at: datetime

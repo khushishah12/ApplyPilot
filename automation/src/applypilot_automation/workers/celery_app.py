@@ -41,5 +41,10 @@ celery_app.conf.update(
             "task": "applypilot.discovery.expire_past_deadline_jobs",
             "schedule": crontab(hour=2, minute=0),
         },
+        # Periodic NLP extraction over unprocessed discovered jobs
+        "process-unprocessed-nlp-jobs": {
+            "task": "applypilot.nlp.process_unprocessed_jobs",
+            "schedule": crontab(minute=30),
+        },
     },
 )

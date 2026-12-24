@@ -66,6 +66,14 @@ class ResumeStorageBackend(Protocol):
         file_name: str,
     ) -> str: ...
 
+    def build_screenshot_object_key(
+        self,
+        *,
+        user_id: UUID,
+        run_id: UUID,
+        stage: str,
+    ) -> str: ...
+
     def upload_object(self, *, key: str, data: bytes, content_type: str) -> None: ...
 
     def download_object(self, *, key: str) -> bytes: ...
@@ -199,6 +207,16 @@ class CloudflareR2StorageService:
     ) -> str:
         safe_name = sanitize_filename(file_name)
         return f"users/{user_id}/knowledge/{document_id}/v{version_number}/{safe_name}"
+
+    def build_screenshot_object_key(
+        self,
+        *,
+        user_id: UUID,
+        run_id: UUID,
+        stage: str,
+    ) -> str:
+        safe_stage = sanitize_filename(stage)
+        return f"users/{user_id}/screenshots/{run_id}/{safe_stage}.png"
 
     def upload_object(self, *, key: str, data: bytes, content_type: str) -> None:
         client = self._get_client()

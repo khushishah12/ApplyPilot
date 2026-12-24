@@ -37,6 +37,12 @@ from app.models.ml_recommendation import (
     ResumeJobScore,
     ResumeRecommendation,
 )
+from app.models.phase9_models import (
+    NotificationLog,
+    OAuthConnection,
+    SystemMonitoringEvent,
+    WorkerHeartbeat,
+)
 from app.models.preference import ApplicationPreference
 from app.models.profile import UserProfile
 from app.models.project import Project
@@ -102,4 +108,8 @@ __all__ = [
     "ApplicationRun",
     "ApplicationScreenshot",
     "ApplicationAuditLog",
+    "OAuthConnection",
+    "NotificationLog",
+    "SystemMonitoringEvent",
+    "WorkerHeartbeat",
 ]

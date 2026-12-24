@@ -277,7 +277,7 @@ class ApplicationEngineWorkflow:
                     audit_events=audit,
                 )
 
-            final_status = "VERIFIED" if verified_ok else "SUBMITTED"
+            final_status = "VERIFIED" if verified_ok else "SUBMISSION_UNKNOWN"
             log_step("submit_and_verify", final_status, {"confirmation_text": conf_text, "errors": submit_errs})
             return ApplicationExecutionResult(
                 status=final_status,

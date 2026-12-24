@@ -93,6 +93,7 @@ class ApplicationScreenshot(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         nullable=False,
     )
     stage: Mapped[str] = mapped_column(String(50), nullable=False)
+    r2_object_key: Mapped[str | None] = mapped_column(String(1024), nullable=True, index=True)
     file_path: Mapped[str] = mapped_column(String(1000), nullable=False)
     page_url: Mapped[str] = mapped_column(String(1000), nullable=False)
     captured_at: Mapped[datetime] = mapped_column(

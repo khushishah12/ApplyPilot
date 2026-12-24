@@ -236,7 +236,7 @@ def test_greenhouse_assisted_mode_prepares_screenshots_and_submits_only_after_ap
         assert srv.submissions[0]["fields"]["last_name"] == "Sharma"
         assert srv.submissions[0]["fields"]["degree"] == "btech"
         assert srv.submissions[0]["files"] == ["aiml_resume.pdf"]
-        assert db_store[Application][0].status == "applied"
+        assert db_store[Application][0].status == "APPLIED"
         assert len(db_store[ApplicationAuditLog]) >= 5
 
 

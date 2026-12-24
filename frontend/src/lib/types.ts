@@ -648,3 +648,94 @@ export interface ApplicationRunItem {
   screenshots: ApplicationScreenshotItem[];
   audit_logs: ApplicationAuditLogItem[];
 }
+
+export interface TrackerScreenshotEvidence {
+  id: string;
+  stage: string;
+  r2_object_key: string | null;
+  file_path: string;
+  page_url: string;
+  captured_at: string;
+}
+
+export interface ApplicationTrackerItem {
+  application_id: string;
+  discovered_job_id: string | null;
+  canonical_job_key: string | null;
+  company_name: string;
+  job_title: string;
+  status: string;
+  original_job_url: string | null;
+  direct_apply_url: string | null;
+  resume_id: string | null;
+  resume_title: string | null;
+  discovered_at: string | null;
+  applied_at: string | null;
+  last_completed_step: string | null;
+  failure_reason: string | null;
+  latest_run_id: string | null;
+  platform_detected: string | null;
+  unresolved_questions: Array<{ field_id: string; label: string; reason: string }>;
+  safety_block_reason: string | null;
+  confirmation_text: string | null;
+  screenshots: TrackerScreenshotEvidence[];
+}
+
+export interface ApplicationTrackerResponse {
+  items: ApplicationTrackerItem[];
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+  status_counts: Record<string, number>;
+}
+
+export interface GmailStatus {
+  connected: boolean;
+  account_email: string | null;
+  scopes: string[];
+  oauth_configured: boolean;
+}
+
+export interface NotificationLogItem {
+  id: string;
+  application_id: string | null;
+  application_run_id: string | null;
+  event_type: string;
+  recipient_email: string;
+  subject: string;
+  body_text: string;
+  channel: string;
+  delivery_status: string;
+  gmail_message_id: string | null;
+  error_message: string | null;
+  sent_at: string | null;
+  created_at: string;
+}
+
+export interface MonitoringOverview {
+  api_error_count: number;
+  ml_inference_count: number;
+  automation_failure_count: number;
+  discovery_sources_total: number;
+  discovery_sources_healthy: number;
+  active_recommendation_model: string | null;
+  workers: Array<{
+    worker_name: string;
+    task_name: string;
+    status: string;
+    processed_count: number;
+    failure_count: number;
+    last_error: string | null;
+    last_heartbeat_at: string;
+  }>;
+  recent_events: Array<{
+    id: string;
+    category: string;
+    severity: string;
+    component: string;
+    message: string;
+    latency_ms: number | null;
+    occurred_at: string;
+  }>;
+}

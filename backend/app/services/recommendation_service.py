@@ -5,11 +5,14 @@ from decimal import Decimal
 from functools import lru_cache
 import json
 from pathlib import Path
+import time
 from typing import Any
 from uuid import UUID, uuid4
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+
+from app.core.security_logging import record_monitoring_event
 
 from app.models.discovered_job import DiscoveredJob
 from app.models.ml_recommendation import (
@@ -164,6 +167,7 @@ def recommend_resume_for_job(
         cand_loc = ctx["candidate_location"]
         strict_remote_only = ctx["strict_remote_only"]
 
+    t0 = time.perf_counter()
     output: JobRecommendationOutput = rec_engine.recommend_for_job(
         candidates=cand_inputs,
         resume_texts=resume_texts,
@@ -172,6 +176,18 @@ def recommend_resume_for_job(
         candidate_location=cand_loc,
         location_restrictions=loc_restrictions,
         strict_remote_only=strict_remote_only,
+    )
+    latency_ms = int((time.perf_counter() - t0) * 1000)
+    record_monitoring_event(
+        db,
+        category="ml_inference",
+        severity="info",
+        component="recommendation_engine",
+        message=f"Recommended resume ({output.recommendation_status}) using {active_model.version}",
+        user_id=user_id,
+        latency_ms=latency_ms,
+        metadata={"model_version": active_model.version, "eligibility_status": output.eligibility_status},
+        commit=False,
     )
 
     now = datetime.now(UTC)

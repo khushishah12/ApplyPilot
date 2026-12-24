@@ -28,6 +28,20 @@ class Application(UUIDPrimaryKeyMixin, TimestampMixin, Base):
             unique=True,
             postgresql_where=text("job_url IS NOT NULL"),
         ),
+        Index(
+            "uq_applications_user_discovered_job",
+            "user_id",
+            "discovered_job_id",
+            unique=True,
+            postgresql_where=text("discovered_job_id IS NOT NULL"),
+        ),
+        Index(
+            "uq_applications_user_canonical_key",
+            "user_id",
+            "canonical_job_key",
+            unique=True,
+            postgresql_where=text("canonical_job_key IS NOT NULL"),
+        ),
     )
 
     user_id: Mapped[uuid.UUID] = mapped_column(
@@ -36,6 +50,13 @@ class Application(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         index=True,
         nullable=False,
     )
+    discovered_job_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("discovered_jobs.id", ondelete="SET NULL"),
+        index=True,
+        nullable=True,
+    )
+    canonical_job_key: Mapped[str | None] = mapped_column(String(255), nullable=True, index=True)
     resume_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("resumes.id", ondelete="SET NULL"),
@@ -44,17 +65,21 @@ class Application(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     )
     job_title: Mapped[str] = mapped_column(String(255), nullable=False)
     company_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    original_job_url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
     job_url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
     source_platform: Mapped[str | None] = mapped_column(String(100), nullable=True)
     location: Mapped[str | None] = mapped_column(String(200), nullable=True)
     status: Mapped[str] = mapped_column(
         String(50),
         nullable=False,
-        default="saved",
+        default="DISCOVERED",
         index=True,
     )
     match_score: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    failure_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    last_completed_step: Mapped[str | None] = mapped_column(String(100), nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    discovered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     applied_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,

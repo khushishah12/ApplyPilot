@@ -45,7 +45,7 @@ services:
   celery-worker:
     build:
       context: ..
-      dockerfile: infrastructure/Dockerfile.backend
+      dockerfile: infrastructure/Dockerfile.worker
     container_name: applypilot-celery-worker
     profiles: ["workers"]
     env_file:
@@ -59,7 +59,7 @@ services:
   celery-beat:
     build:
       context: ..
-      dockerfile: infrastructure/Dockerfile.backend
+      dockerfile: infrastructure/Dockerfile.worker
     container_name: applypilot-celery-beat
     profiles: ["workers"]
     env_file:

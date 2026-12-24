@@ -79,3 +79,170 @@ def expire_past_deadline_jobs_task() -> dict:
         return {"expired_count": count}
     finally:
         db.close()
+
+
+@celery_app.task(name="applypilot.nlp.process_unprocessed_jobs", bind=True)
+def process_unprocessed_jobs_task(self, limit: int = 25) -> dict:
+    """Process newly discovered jobs with Phase 4 spaCy NLP pipeline."""
+    from sqlalchemy import select
+    from app.core.database import get_session_factory
+    from app.core.security_logging import record_worker_heartbeat
+    from app.models.discovered_job import DiscoveredJob
+    from app.services.job_nlp_service import process_discovered_job
+
+    SessionLocal = get_session_factory()
+    db = SessionLocal()
+    processed = 0
+    try:
+        jobs = list(db.scalars(select(DiscoveredJob).limit(limit)))
+        for job in jobs:
+            if not getattr(job, "extraction_results", None):
+                process_discovered_job(db, job)
+                processed += 1
+        record_worker_heartbeat(
+            db,
+            worker_name="nlp-worker",
+            task_name="applypilot.nlp.process_unprocessed_jobs",
+            success=True,
+        )
+        return {"processed_count": processed}
+    except Exception as exc:
+        record_worker_heartbeat(
+            db,
+            worker_name="nlp-worker",
+            task_name="applypilot.nlp.process_unprocessed_jobs",
+            success=False,
+            error_message=str(exc),
+        )
+        raise
+    finally:
+        db.close()
+
+
+@celery_app.task(name="applypilot.ml.refresh_recommendations_for_user", bind=True)
+def refresh_recommendations_for_user_task(self, user_id: str, limit: int = 10) -> dict:
+    """Run Phase 5/6 ML suitability recommendations in background for a user."""
+    from uuid import UUID as _UUID
+    from sqlalchemy import select
+    from app.core.database import get_session_factory
+    from app.core.security_logging import record_worker_heartbeat
+    from app.models.discovered_job import DiscoveredJob
+    from app.services.recommendation_service import recommend_resume_for_job
+
+    SessionLocal = get_session_factory()
+    db = SessionLocal()
+    uid = _UUID(user_id)
+    count = 0
+    try:
+        for job in db.scalars(select(DiscoveredJob).where(DiscoveredJob.status == "ACTIVE").limit(limit)):
+            recommend_resume_for_job(db, user_id=uid, job=job)
+            count += 1
+        record_worker_heartbeat(
+            db,
+            worker_name="ml-inference-worker",
+            task_name="applypilot.ml.refresh_recommendations_for_user",
+            success=True,
+        )
+        return {"recommended_jobs": count}
+    except Exception as exc:
+        record_worker_heartbeat(
+            db,
+            worker_name="ml-inference-worker",
+            task_name="applypilot.ml.refresh_recommendations_for_user",
+            success=False,
+            error_message=str(exc),
+        )
+        raise
+    finally:
+        db.close()
+
+
+@celery_app.task(name="applypilot.rag.rebuild_user_kb", bind=True)
+def rebuild_user_kb_task(self, user_id: str) -> dict:
+    """Rebuild a user's isolated FAISS knowledge base from verified Neon records."""
+    from uuid import UUID as _UUID
+    from sqlalchemy import select
+    from app.core.database import get_session_factory
+    from app.core.security_logging import record_worker_heartbeat
+    from app.models.user import User
+    from app.services.rag_service import rebuild_user_knowledge_base
+    from app.services.storage import get_resume_storage
+
+    SessionLocal = get_session_factory()
+    db = SessionLocal()
+    try:
+        user = db.scalar(select(User).where(User.id == _UUID(user_id)))
+        if user is None:
+            return {"status": "user_not_found"}
+        res = rebuild_user_knowledge_base(db, user=user, storage=get_resume_storage())
+        record_worker_heartbeat(
+            db,
+            worker_name="rag-worker",
+            task_name="applypilot.rag.rebuild_user_kb",
+            success=True,
+        )
+        return {"index_version": res.active_index_version, "chunks": res.total_chunks}
+    except Exception as exc:
+        record_worker_heartbeat(
+            db,
+            worker_name="rag-worker",
+            task_name="applypilot.rag.rebuild_user_kb",
+            success=False,
+            error_message=str(exc),
+        )
+        raise
+    finally:
+        db.close()
+
+
+@celery_app.task(name="applypilot.automation.execute_application_run", bind=True, max_retries=0)
+def execute_application_run_task(
+    self,
+    user_id: str,
+    discovered_job_id: str,
+    mode: str = "assisted",
+    authorize_auto_submit: bool = False,
+) -> dict:
+    """Execute Playwright application preparation/submission (never blindly auto-retried)."""
+    from uuid import UUID as _UUID
+    from sqlalchemy import select
+    from app.core.database import get_session_factory
+    from app.core.security_logging import record_worker_heartbeat
+    from app.models.discovered_job import DiscoveredJob
+    from app.models.user import User
+    from app.services.application_automation_service import prepare_or_run_application
+    from app.services.storage import get_resume_storage
+
+    SessionLocal = get_session_factory()
+    db = SessionLocal()
+    try:
+        user = db.scalar(select(User).where(User.id == _UUID(user_id)))
+        job = db.scalar(select(DiscoveredJob).where(DiscoveredJob.id == _UUID(discovered_job_id)))
+        if user is None or job is None:
+            return {"status": "not_found"}
+        run = prepare_or_run_application(
+            db,
+            user=user,
+            job=job,
+            storage=get_resume_storage(),
+            mode="automatic" if mode == "automatic" else "assisted",
+            authorize_auto_submit=authorize_auto_submit,
+        )
+        record_worker_heartbeat(
+            db,
+            worker_name="playwright-worker",
+            task_name="applypilot.automation.execute_application_run",
+            success=True,
+        )
+        return {"run_id": str(run.id), "status": run.status}
+    except Exception as exc:
+        record_worker_heartbeat(
+            db,
+            worker_name="playwright-worker",
+            task_name="applypilot.automation.execute_application_run",
+            success=False,
+            error_message=str(exc),
+        )
+        raise
+    finally:
+        db.close()

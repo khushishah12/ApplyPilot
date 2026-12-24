@@ -11,6 +11,7 @@ WorkflowStatus = Literal[
     "NEEDS_HUMAN_INPUT",
     "BLOCKED_SAFETY",
     "VALIDATION_FAILED",
+    "SUBMISSION_UNKNOWN",
     "SUBMITTED",
     "VERIFIED",
     "FAILED",

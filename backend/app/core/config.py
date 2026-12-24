@@ -120,6 +120,14 @@ class Settings(BaseSettings):
     GEMINI_MODEL: str = Field(default="gemini-2.5-flash")
     RAG_MIN_SIMILARITY_THRESHOLD: float = Field(default=0.22, ge=0.0, le=1.0)
 
+    # Gmail OAuth 2.0 Notifications & Token Security (Phase 9)
+    GOOGLE_CLIENT_ID: str | None = Field(default=None)
+    GOOGLE_CLIENT_SECRET: str | None = Field(default=None)
+    GOOGLE_OAUTH_REDIRECT_URI: str = Field(
+        default="http://localhost:8000/api/v1/notifications/gmail/callback"
+    )
+    OAUTH_TOKEN_ENCRYPTION_KEY: str | None = Field(default=None)
+
     @field_validator("DATABASE_URL")
     @classmethod
     def validate_database_url(cls, value: str) -> str:

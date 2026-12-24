@@ -1,16 +1,21 @@
 """FastAPI application entrypoint with Neon PostgreSQL lifecycle and CORS."""
 
 from contextlib import asynccontextmanager
+import logging
 import os
 
 os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.database import dispose_engine, get_engine
+from app.core.security_logging import redact_sensitive_text
+
+_logger = logging.getLogger("applypilot.api")
 
 
 @asynccontextmanager
@@ -47,6 +52,15 @@ def create_app() -> FastAPI:
     )
 
     application.include_router(api_router, prefix=settings.API_V1_PREFIX)
+
+    @application.exception_handler(Exception)
+    async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+        safe_msg = redact_sensitive_text(f"{type(exc).__name__} on {request.url.path}: {exc}")
+        _logger.error("Unhandled API exception: %s", safe_msg)
+        return JSONResponse(
+            status_code=500,
+            content={"detail": "Internal server error."},
+        )
 
     @application.get("/", tags=["Root"])
     def root() -> dict[str, str]:

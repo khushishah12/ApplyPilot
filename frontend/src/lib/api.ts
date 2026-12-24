@@ -1,6 +1,7 @@
 import type {
   ApplicationPreference,
   ApplicationRunItem,
+  ApplicationTrackerResponse,
   AuthTokenResponse,
   CertificationItem,
   ComprehensiveProfile,
@@ -10,6 +11,7 @@ import type {
   ExtractedJsonShape,
   ExtractedResumeData,
   GeneratedAnswerItem,
+  GmailStatus,
   HealthStatus,
   JobListResponse,
   JobRecommendationResponse,
@@ -17,6 +19,8 @@ import type {
   JobSourceItem,
   KnowledgeBaseStatus,
   ManualScanResponse,
+  MonitoringOverview,
+  NotificationLogItem,
   ProjectItem,
   RankThreeResumesResponse,
   RecommendationFeedbackResponse,
@@ -599,4 +603,42 @@ export const api = {
 
   getApplicationScreenshotUrl: (runId: string, screenshotId: string) =>
     `${API_BASE_URL}/applications/runs/${runId}/screenshots/${screenshotId}`,
+
+  // Phase 9 Application Tracker, Notifications & Monitoring
+  getApplicationTracker: (params: Record<string, string | number | undefined>) => {
+    const qs = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) {
+      if (v !== undefined && v !== "") {
+        qs.set(k, String(v));
+      }
+    }
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return apiRequest<ApplicationTrackerResponse>(`/applications/tracker${suffix}`);
+  },
+
+  resolveUnknownApplication: (
+    applicationId: string,
+    payload: { resolution: "APPLIED" | "FAILED"; notes?: string }
+  ) =>
+    apiRequest<{ application_id: string; status: string }>(
+      `/applications/${applicationId}/resolve-unknown`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    ),
+
+  getGmailStatus: () => apiRequest<GmailStatus>("/notifications/gmail/status"),
+
+  getGmailConnectUrl: () =>
+    apiRequest<{ authorization_url: string }>("/notifications/gmail/connect-url"),
+
+  disconnectGmail: () =>
+    apiRequest<void>("/notifications/gmail/disconnect", { method: "DELETE" }),
+
+  listNotifications: (limit = 30) =>
+    apiRequest<NotificationLogItem[]>(`/notifications?limit=${limit}`),
+
+  getMonitoringOverview: () =>
+    apiRequest<MonitoringOverview>("/monitoring/overview"),
 };

@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
 from app.core.database import get_db
+from app.models.application import Application
 from app.models.application_automation import ApplicationRun, ApplicationScreenshot
 from app.models.discovered_job import DiscoveredJob
 from app.models.user import User
@@ -19,11 +20,14 @@ from app.schemas.applications import (
     ApproveSubmitRequest,
     PrepareApplicationRequest,
 )
+from app.schemas.phase9 import ApplicationTrackerResponse, ResolveUnknownRequest
 from app.services.application_automation_service import (
     approve_and_submit_run,
+    build_application_tracker,
     prepare_or_run_application,
+    resolve_unknown_application,
 )
-from app.services.storage import ResumeStorageBackend, get_resume_storage
+from app.services.storage import ResumeStorageBackend, StorageError, get_resume_storage
 
 router = APIRouter(prefix="/applications", tags=["Automated Applications"])
 
@@ -188,3 +192,99 @@ def get_run_screenshot_image(
     if not path.exists():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Screenshot file missing on disk.")
     return FileResponse(path, media_type="image/png")
+
+
+@router.get(
+    "/runs/{run_id}/screenshots/{screenshot_id}/presigned-url",
+    summary="Generate short-lived Cloudflare R2 presigned URL for a private screenshot",
+)
+def get_run_screenshot_presigned_url(
+    run_id: UUID,
+    screenshot_id: UUID,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+    storage: Annotated[ResumeStorageBackend, Depends(get_resume_storage)],
+) -> dict[str, object]:
+    shot = db.scalar(
+        select(ApplicationScreenshot).where(
+            ApplicationScreenshot.id == screenshot_id,
+            ApplicationScreenshot.application_run_id == run_id,
+            ApplicationScreenshot.user_id == current_user.id,
+        )
+    )
+    if shot is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Screenshot not found.")
+    if shot.r2_object_key:
+        try:
+            url = storage.generate_presigned_download_url(
+                key=shot.r2_object_key,
+                file_name=f"{shot.stage}.png",
+                expires_in=300,
+            )
+            return {"url": url, "expires_in": 300, "storage": "r2"}
+        except StorageError:
+            pass
+    return {
+        "url": f"/api/v1/applications/runs/{run_id}/screenshots/{screenshot_id}",
+        "expires_in": 300,
+        "storage": "local",
+    }
+
+
+@router.get(
+    "/tracker",
+    response_model=ApplicationTrackerResponse,
+    summary="Search, filter, sort, and paginate tracked applications across all 10 lifecycle states",
+)
+def get_application_tracker(
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+    search: str | None = Query(default=None),
+    status_filter: str | None = Query(default=None, alias="status"),
+    sort_by: str = Query(default="created_at"),
+    sort_dir: str = Query(default="desc"),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=20, ge=1, le=100),
+) -> ApplicationTrackerResponse:
+    data = build_application_tracker(
+        db,
+        user_id=current_user.id,
+        search=search,
+        status_filter=status_filter,
+        sort_by=sort_by,
+        sort_dir=sort_dir,
+        page=page,
+        page_size=page_size,
+    )
+    return ApplicationTrackerResponse(**data)
+
+
+@router.post(
+    "/{application_id}/resolve-unknown",
+    summary="Manually resolve a SUBMISSION_UNKNOWN application after checking screenshot/inbox",
+)
+def resolve_unknown_status(
+    application_id: UUID,
+    payload: ResolveUnknownRequest,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+) -> dict[str, str]:
+    app_row = db.scalar(
+        select(Application).where(
+            Application.id == application_id,
+            Application.user_id == current_user.id,
+        )
+    )
+    if app_row is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Application not found.")
+    try:
+        updated = resolve_unknown_application(
+            db,
+            user=current_user,
+            application=app_row,
+            resolution=payload.resolution,
+            notes=payload.notes,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
+    return {"application_id": str(updated.id), "status": updated.status}

@@ -8,7 +8,9 @@ from app.api.v1.endpoints import (
     health,
     jobs,
     ml_matching,
+    monitoring,
     nlp_jobs,
+    notifications,
     preferences,
     profile,
     profile_entities,
@@ -31,3 +33,5 @@ api_router.include_router(ml_matching.router)
 api_router.include_router(recommendations.router)
 api_router.include_router(rag_assistant.router)
 api_router.include_router(applications.router)
+api_router.include_router(notifications.router)
+api_router.include_router(monitoring.router)

@@ -66,6 +66,12 @@ from app.models.ml_recommendation import (
     ResumeJobScore,
     ResumeRecommendation,
 )
+from app.models.phase9_models import (
+    NotificationLog,
+    OAuthConnection,
+    SystemMonitoringEvent,
+    WorkerHeartbeat,
+)
 from app.models.preference import ApplicationPreference
 from app.models.profile import UserProfile
 from app.models.project import Project
@@ -114,6 +120,16 @@ class FakeResumeStorage:
     ) -> str:
         safe = sanitize_filename(file_name)
         return f"users/{user_id}/knowledge/{document_id}/v{version_number}/{safe}"
+
+    def build_screenshot_object_key(
+        self,
+        *,
+        user_id: UUID,
+        run_id: UUID,
+        stage: str,
+    ) -> str:
+        safe_stage = sanitize_filename(stage)
+        return f"users/{user_id}/screenshots/{run_id}/{safe_stage}.png"
 
     def upload_object(self, *, key: str, data: bytes, content_type: str) -> None:
         with self._lock:
@@ -380,6 +396,10 @@ class InMemorySession:
                         ApplicationRun,
                         ApplicationScreenshot,
                         ApplicationAuditLog,
+                        OAuthConnection,
+                        NotificationLog,
+                        SystemMonitoringEvent,
+                        WorkerHeartbeat,
                     ),
                 ):
                     cls = type(obj)
@@ -623,6 +643,10 @@ def db_store() -> dict[type[Any], list[Any]]:
         ApplicationRun: [],
         ApplicationScreenshot: [],
         ApplicationAuditLog: [],
+        OAuthConnection: [],
+        NotificationLog: [],
+        SystemMonitoringEvent: [],
+        WorkerHeartbeat: [],
     }
 
 
