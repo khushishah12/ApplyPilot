@@ -1,6 +1,11 @@
 """SQLAlchemy model registry for ApplyPilot."""
 
 from app.models.application import Application
+from app.models.application_automation import (
+    ApplicationAuditLog,
+    ApplicationRun,
+    ApplicationScreenshot,
+)
 from app.models.base import Base
 from app.models.certification import Certification
 from app.models.discovered_job import DiscoveredJob
@@ -94,4 +99,7 @@ __all__ = [
     "GeneratedAnswer",
     "AnswerSource",
     "AnswerApproval",
+    "ApplicationRun",
+    "ApplicationScreenshot",
+    "ApplicationAuditLog",
 ]

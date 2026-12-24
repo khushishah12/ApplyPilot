@@ -3,6 +3,7 @@
 from fastapi import APIRouter
 
 from app.api.v1.endpoints import (
+    applications,
     auth,
     health,
     jobs,
@@ -29,3 +30,4 @@ api_router.include_router(jobs.router)
 api_router.include_router(ml_matching.router)
 api_router.include_router(recommendations.router)
 api_router.include_router(rag_assistant.router)
+api_router.include_router(applications.router)

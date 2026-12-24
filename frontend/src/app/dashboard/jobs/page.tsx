@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import {
   AlertCircle,
   Bookmark,
+  Bot,
   Building2,
   Calendar,
   CheckCircle2,
@@ -92,6 +94,7 @@ export default function JobDiscoveryPage() {
   const [feedbackResumeId, setFeedbackResumeId] = useState<string>("");
   const [feedbackComment, setFeedbackComment] = useState<string>("");
   const [feedbackSavedMsg, setFeedbackSavedMsg] = useState<string | null>(null);
+  const [preparingApp, setPreparingApp] = useState(false);
 
   // Filters & sorting
   const [search, setSearch] = useState("");
@@ -245,6 +248,25 @@ export default function JobDiscoveryPage() {
       );
     } catch (err) {
       setError(err instanceof ApiError ? err.detail : "Failed to submit feedback.");
+    }
+  }
+
+  async function handlePrepareApplication(job: DiscoveredJob) {
+    setPreparingApp(true);
+    setError(null);
+    setSuccess(null);
+    try {
+      const run = await api.prepareApplication({
+        discovered_job_id: job.id,
+        mode: "assisted",
+      });
+      setSuccess(
+        `Playwright application run prepared (${run.platform_detected} • ${run.status}). Open AI Assistant & Apps to review screenshots and approve submission.`
+      );
+    } catch (err) {
+      setError(err instanceof ApiError ? err.detail : "Failed to prepare automated application.");
+    } finally {
+      setPreparingApp(false);
     }
   }
 
@@ -726,6 +748,18 @@ export default function JobDiscoveryPage() {
                           >
                             <Sparkles className="h-3.5 w-3.5" />
                             {rankingResumes ? "Scoring 3 resumes..." : "Rank My 3 Resumes"}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            disabled={preparingApp}
+                            onClick={() => void handlePrepareApplication(selectedJob)}
+                          >
+                            <Bot className="h-3.5 w-3.5" />
+                            {preparingApp ? "Preparing..." : "Prepare Assisted Apply"}
+                          </Button>
+                          <Button size="sm" variant="outline" asChild>
+                            <Link href="/dashboard/applications">Review Queue</Link>
                           </Button>
                           <Button size="sm" variant="outline" className="flex-1" asChild>
                             <a

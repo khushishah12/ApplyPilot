@@ -30,6 +30,12 @@ if os.getenv("RUN_LIVE_NEON_TESTS") != "1":
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.main import create_app
+from app.models.application import Application
+from app.models.application_automation import (
+    ApplicationAuditLog,
+    ApplicationRun,
+    ApplicationScreenshot,
+)
 from app.models.certification import Certification
 from app.models.discovered_job import DiscoveredJob
 from app.models.education import Education
@@ -112,6 +118,14 @@ class FakeResumeStorage:
     def upload_object(self, *, key: str, data: bytes, content_type: str) -> None:
         with self._lock:
             self.objects[key] = (data, content_type)
+
+    def download_object(self, *, key: str) -> bytes:
+        with self._lock:
+            item = self.objects.get(key)
+            if item is None:
+                from app.services.storage import StorageError
+                raise StorageError(f"Object not found in fake R2: {key}")
+            return item[0]
 
     def delete_object(self, *, key: str) -> None:
         with self._lock:
@@ -323,6 +337,14 @@ class InMemorySession:
         approvals.sort(key=lambda a: a.decided_at, reverse=True)
         ans.approvals = approvals
 
+    def _sync_application_run_relations(self, run: ApplicationRun) -> None:
+        shots = [s for s in self.store[ApplicationScreenshot] if s.application_run_id == run.id]
+        shots.sort(key=lambda s: s.captured_at)
+        run.screenshots = shots
+        logs = [l for l in self.store[ApplicationAuditLog] if l.application_run_id == run.id]
+        logs.sort(key=lambda l: l.logged_at)
+        run.audit_logs = logs
+
     def flush(self) -> None:
         with self._data_lock:
             for obj in list(self._to_delete):
@@ -354,6 +376,10 @@ class InMemorySession:
                         GeneratedAnswer,
                         AnswerSource,
                         AnswerApproval,
+                        Application,
+                        ApplicationRun,
+                        ApplicationScreenshot,
+                        ApplicationAuditLog,
                     ),
                 ):
                     cls = type(obj)
@@ -431,6 +457,8 @@ class InMemorySession:
                 self._sync_ml_model_relations(mlm)
             for ans in self.store[GeneratedAnswer]:
                 self._sync_generated_answer_relations(ans)
+            for run in self.store[ApplicationRun]:
+                self._sync_application_run_relations(run)
 
             self._pending.clear()
 
@@ -528,6 +556,9 @@ class InMemorySession:
         elif entity is GeneratedAnswer:
             for ans in matched:
                 self._sync_generated_answer_relations(ans)
+        elif entity is ApplicationRun:
+            for run in matched:
+                self._sync_application_run_relations(run)
         return matched
 
     def scalars(self, statement: Any) -> list[Any]:
@@ -588,6 +619,10 @@ def db_store() -> dict[type[Any], list[Any]]:
         GeneratedAnswer: [],
         AnswerSource: [],
         AnswerApproval: [],
+        Application: [],
+        ApplicationRun: [],
+        ApplicationScreenshot: [],
+        ApplicationAuditLog: [],
     }
 
 

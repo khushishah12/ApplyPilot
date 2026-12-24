@@ -68,6 +68,8 @@ class ResumeStorageBackend(Protocol):
 
     def upload_object(self, *, key: str, data: bytes, content_type: str) -> None: ...
 
+    def download_object(self, *, key: str) -> bytes: ...
+
     def delete_object(self, *, key: str) -> None: ...
 
     def generate_presigned_download_url(
@@ -209,6 +211,14 @@ class CloudflareR2StorageService:
             )
         except (ClientError, BotoCoreError) as exc:
             raise StorageError(f"Failed to upload resume object to Cloudflare R2: {type(exc).__name__}") from exc
+
+    def download_object(self, *, key: str) -> bytes:
+        client = self._get_client()
+        try:
+            resp = client.get_object(Bucket=self._settings.R2_BUCKET_NAME, Key=key)
+            return bytes(resp["Body"].read())
+        except (ClientError, BotoCoreError) as exc:
+            raise StorageError(f"Failed to download object from Cloudflare R2: {type(exc).__name__}") from exc
 
     def delete_object(self, *, key: str) -> None:
         client = self._get_client()

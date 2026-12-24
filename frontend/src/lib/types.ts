@@ -596,3 +596,55 @@ export interface GeneratedAnswerItem {
   sources: AnswerSourceItem[];
   approvals: AnswerApprovalItem[];
 }
+
+export interface ApplicationScreenshotItem {
+  id: string;
+  stage: string;
+  file_path: string;
+  page_url: string;
+  captured_at: string;
+}
+
+export interface ApplicationAuditLogItem {
+  id: string;
+  step_name: string;
+  step_status: string;
+  details: Record<string, unknown>;
+  logged_at: string;
+}
+
+export interface ApplicationRunItem {
+  id: string;
+  application_id: string | null;
+  discovered_job_id: string;
+  resume_id: string | null;
+  mode: "assisted" | "automatic";
+  platform_detected: string;
+  application_url: string;
+  final_url: string | null;
+  status: string;
+  is_authorized: boolean;
+  user_approved_submission: boolean;
+  approved_at: string | null;
+  safety_block_type: string | null;
+  safety_block_reason: string | null;
+  detected_fields: Array<Record<string, unknown>>;
+  field_mappings: Array<{
+    field_id: string;
+    label: string;
+    field_type: string;
+    mapped_value: string | boolean | null;
+    source_kind: string;
+    reason: string;
+    required: boolean;
+  }>;
+  unresolved_questions: Array<{ field_id: string; label: string; reason: string }>;
+  validation_errors: string[];
+  submission_verified: boolean;
+  submission_confirmation_text: string | null;
+  submitted_at: string | null;
+  verified_at: string | null;
+  created_at: string;
+  screenshots: ApplicationScreenshotItem[];
+  audit_logs: ApplicationAuditLogItem[];
+}

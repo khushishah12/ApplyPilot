@@ -1,5 +1,6 @@
 import type {
   ApplicationPreference,
+  ApplicationRunItem,
   AuthTokenResponse,
   CertificationItem,
   ComprehensiveProfile,
@@ -569,4 +570,33 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify(payload),
     }),
+
+  // Phase 8 Automated Job Application Engine
+  prepareApplication: (payload: {
+    discovered_job_id: string;
+    resume_id?: string | null;
+    mode?: "assisted" | "automatic";
+    authorize_auto_submit?: boolean;
+  }) =>
+    apiRequest<ApplicationRunItem>("/applications/prepare", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  listApplicationRuns: (limit = 30) =>
+    apiRequest<ApplicationRunItem[]>(`/applications/runs?limit=${limit}`),
+
+  approveAndSubmitApplicationRun: (runId: string) =>
+    apiRequest<ApplicationRunItem>(`/applications/runs/${runId}/approve-submit`, {
+      method: "POST",
+      body: JSON.stringify({ confirmed_approval: true }),
+    }),
+
+  cancelApplicationRun: (runId: string) =>
+    apiRequest<ApplicationRunItem>(`/applications/runs/${runId}/cancel`, {
+      method: "POST",
+    }),
+
+  getApplicationScreenshotUrl: (runId: string, screenshotId: string) =>
+    `${API_BASE_URL}/applications/runs/${runId}/screenshots/${screenshotId}`,
 };

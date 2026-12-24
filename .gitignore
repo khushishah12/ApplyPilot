@@ -40,3 +40,5 @@ ml/artifacts/**/*.safetensors
 ml/artifacts/**/*.bin
 ml/artifacts/**/*.pt
 ml/artifacts/**/*.pkl
+ml/artifacts/faiss_indexes/
+backend/artifacts/application_screenshots/
